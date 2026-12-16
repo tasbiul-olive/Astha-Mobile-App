@@ -1,5 +1,3 @@
-import { PhaseScreen } from "@/features/placeholder/PhaseScreen";
+import { QuotesScreen } from "@/features/quotes/QuotesScreen";
 
-export default function Screen() {
-  return <PhaseScreen title="Quotations" phase={2} />;
-}
+export default QuotesScreen;

@@ -1,5 +1,3 @@
-import { PhaseScreen } from "@/features/placeholder/PhaseScreen";
+import { JobsScreen } from "@/features/jobs/JobsScreen";
 
-export default function Screen() {
-  return <PhaseScreen title="Jobs" phase={3} />;
-}
+export default JobsScreen;

@@ -53,7 +53,8 @@ src/
   i18n/                   t(): English is the key; Bangla = web's bn.ts + phone-only words
   ui/                     Card, Row, StatTile, Button, IconButton, Loading, ErrorView
   theme/                  Colours, spacing, text styles from the web app
-  lib/                    Taka formatting (lakh grouping), dates, open-on-web
+  lib/                    Taka formatting, dates, open a record, call/WhatsApp, the cost
+                          formula (copied from the web by `npm run sync:bn`)
 ```
 
 Rules:
@@ -75,13 +76,20 @@ Rules:
 - Today: money tiles (money in accounts for admins only) and every Today section from the web.
 - Search, and the bell (notifications, mark read, unread badge).
 - Bangla / English switch on the login screen and in More, remembered between launches.
-- Tapping a record opens it on the website until its phone screen is built.
+- **Quotations:** by client or all, with status chips; a client's quotations with call and
+  WhatsApp; new quotation in three steps (client, items, review) with add from catalog and, for
+  admins, my cost and the cost calculator; quotation screen with send (WhatsApp, email, share),
+  won, lost with reason, approve or send back, copy for next year, revision and edit.
+- **Jobs:** running jobs with step progress and due dates; work order with money, the job
+  checklist (tap to tick), items delivered and billed, challans and bills; new challan with
+  quantities; new bill with VAT, discount and advance, saved as draft or sent.
+- Today items, search hits and notices open these screens; other records open on the website.
 
 ## Phases
 
 0. Mobile API in the web repo
-1. Login, Today, search, bell, Bangla (this)
-2. Quotations
-3. Jobs: work orders, challans, bills
+1. Login, Today, search, bell, Bangla (built)
+2. Quotations (built)
+3. Jobs: work orders, challans, bills (built)
 4. Money: payments, cheques, costs, cash, reports
 5. Store release (EAS Build), push alerts, offline outbox
