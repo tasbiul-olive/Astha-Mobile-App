@@ -1,0 +1,22 @@
+# Flutter / Dart
+.dart_tool/
+.packages
+.pub/
+build/
+.flutter-plugins
+.flutter-plugins-dependencies
+*.iml
+.idea/
+.vscode/
+# Platform build output
+android/.gradle/
+android/local.properties
+android/app/google-services.json
+ios/Pods/
+ios/Flutter/Generated.xcconfig
+ios/Runner/GoogleService-Info.plist
+# Secrets
+.env
+*.keystore
+*.jks
+key.properties
