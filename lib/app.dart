@@ -16,7 +16,7 @@ class AsthaApp extends ConsumerWidget {
       title: 'Astha Business Manager',
       debugShowCheckedModeBanner: false,
       theme: buildTheme(bangla: lang == 'bn'),
-      routerConfig: router,
+      routerConfig: ref.watch(routerProvider),
       locale: Locale(lang),
       supportedLocales: const [Locale('en'), Locale('bn')],
       localizationsDelegates: const [
