@@ -1,0 +1,38 @@
+# Folder structure (mobile)
+
+Status: 2026-12-18.
+
+```
+app/                         screens by URL (Expo Router); thin files that render a feature screen
+  _layout.tsx                providers + sign-in gate; EVERY signed-in route is listed here
+  (auth)/login.tsx
+  (tabs)/                    bottom tabs: index (Today), quotes, jobs, money (placeholder), more
+  quotations/new, quotations/[id]/index|edit, quotations/client/[clientId]
+  jobs/[id]/index|challan|bill
+  search.tsx, notifications.tsx
+src/
+  api/        client.ts (fetch, tokens, refresh), index.ts (endpoints, API_URL),
+              query.ts (query client, keys qk, refreshSales), types.ts (answer shapes)
+  auth/       store.ts (sign-in state), token-store.ts (secure storage)
+  features/   one folder per area: auth, today, search, notifications, quotes, quote-editor,
+              send, jobs, more, placeholder; screens, hooks (use-*.ts), pure helpers
+  i18n/       index.ts (useT, language store), translate.ts, bn.web.ts (copied), bn.mobile.ts
+  lib/        contact, costing (copied), dates, money, open-href, open-web
+  theme/      colours, spacing, type
+  ui/         index.tsx (shared pieces), forms.tsx (fields, chips, sheets, bars)
+__tests__/    jest tests for pure code
+scripts/      sync-bn.mjs
+docs/         knowledge-base, decisions, progress
+```
+
+## Where a new thing goes
+
+| New thing | Put it in |
+| --- | --- |
+| A screen | `src/features/<area>/<Name>Screen.tsx`, and a thin route file in `app/` |
+| A signed-in route | also list it inside the first `Stack.Protected` in `app/_layout.tsx` |
+| A call to the API | a function in `endpoints` (`src/api/index.ts`) and its answer type in `types.ts` |
+| Reading data in a screen | a hook in `src/features/<area>/use-<area>.ts` with a key from `qk` |
+| Pure logic (sums, status rules) | a `.ts` file next to the feature, with a test in `__tests__/` |
+| A shared widget | `src/ui/` |
+| A word on screen | `t("…")`; Bangla in `bn.mobile.ts`, unless the web's `bn.ts` already has it |
