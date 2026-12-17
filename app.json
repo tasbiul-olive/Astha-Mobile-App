@@ -1,0 +1,20 @@
+{
+  "expo": {
+    "name": "Astha",
+    "slug": "astha-business-manager",
+    "scheme": "astha",
+    "version": "0.1.0",
+    "orientation": "portrait",
+    "userInterfaceStyle": "light",
+    "ios": {
+      "bundleIdentifier": "com.astha.businessmanager",
+      "supportsTablet": false
+    },
+    "android": {
+      "package": "com.astha.businessmanager",
+      "edgeToEdgeEnabled": true
+    },
+    "plugins": ["expo-router", "expo-secure-store"],
+    "experiments": { "typedRoutes": true }
+  }
+}
