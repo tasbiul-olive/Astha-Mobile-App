@@ -9,6 +9,8 @@ Status: 2026-12-18.
 | 3 | Jobs: list, work order and steps, new challan, new bill | Open PR #3 |
 | 4 | Money: payments, cheques | Not started (tab is a placeholder) |
 | Later | Push notifications, fingerprint, Google sign-in, offline | Not started |
-| AIDLC | Phase 1 knowledge base on branch `aidlc` | Written, waiting for approval |
+| AIDLC | Phase 1 knowledge base on branch `aidlc` | Written |
+| AIDLC | Phase 2 standards, spec template, `CLAUDE.md` on branch `aidlc-phase-2` | Written, waiting for approval |
+| AIDLC | Phase 3 skills, phase 4 agents | Not started |
 
 PR #1 (Flutter version) was closed without merging when the app moved to React Native.

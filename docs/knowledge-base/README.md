@@ -12,11 +12,17 @@ before changing code; update them in the same pull request.
 | [api-documentation.md](api-documentation.md) | call the web app's mobile API |
 | [authentication.md](authentication.md) | touch login, tokens or the sign-in gate |
 | [known-issues.md](known-issues.md) | plan work |
+| [coding-standards.md](coding-standards.md) | write or review code |
+| [testing-standards.md](testing-standards.md) | add tests or check a phase |
+| [git-conventions.md](git-conventions.md) | branch, commit or prepare a PR |
+| [documentation-rules.md](documentation-rules.md) | write any document, or name a feature's files |
 
 The backend lives in the web repository (`tasbiul-olive/astha-finance-management`): its
 `docs/MOBILE_API.md` is the API contract, and its `docs/knowledge-base/` describes the server,
 database and roles. This app has no database of its own.
 
 Records: `../decisions/architecture-decisions.md`, `../progress/development-status.md`.
+Feature work: `../templates/feature-spec-template.md`, then `../specifications/`, `../reviews/`,
+`../task-breakdown/`, `../implementation/`. Agent instructions: `../../CLAUDE.md`.
 
 Rules: write what the code does with file paths; say "unknown" rather than guess; one fact in one place.
