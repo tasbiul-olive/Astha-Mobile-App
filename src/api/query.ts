@@ -17,4 +17,21 @@ export const qk = {
   today: ["today"] as const,
   notifications: ["notifications"] as const,
   search: (q: string) => ["search", q] as const,
+  quotesByClient: (status: string) => ["quotes", "by-client", status] as const,
+  quotes: (status: string, clientId?: string) => ["quotes", "list", status, clientId ?? ""] as const,
+  quote: (id: string) => ["quotes", "detail", id] as const,
+  quoteOptions: ["quotes", "options"] as const,
+  products: (q: string) => ["products", q] as const,
+  paperPrices: ["paper-prices"] as const,
+  jobs: (status: string) => ["jobs", "list", status] as const,
+  job: (id: string) => ["jobs", "detail", id] as const,
 };
+
+/** After any change to quotations, jobs or bills: these lists and Today may have changed. */
+export const refreshSales = () =>
+  Promise.all([
+    queryClient.invalidateQueries({ queryKey: ["quotes"] }),
+    queryClient.invalidateQueries({ queryKey: ["jobs"] }),
+    queryClient.invalidateQueries({ queryKey: ["today"] }),
+    queryClient.invalidateQueries({ queryKey: ["me"] }),
+  ]);

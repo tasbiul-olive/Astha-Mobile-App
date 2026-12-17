@@ -6,7 +6,7 @@ import { useAuth } from "@/auth/store";
 import { useT } from "@/i18n";
 import { shortDay } from "@/lib/dates";
 import { formatBdt, formatBdtShort } from "@/lib/money";
-import { openOnWeb } from "@/lib/open-web";
+import { openHref } from "@/lib/open-href";
 import { colors, space, text } from "@/theme";
 import { Button, Card, ErrorView, IconButton, Loading, Row, StatTile } from "@/ui";
 import { useToday, useUnreadCount } from "./use-today";
@@ -83,6 +83,7 @@ function TodayBody({ data }: { data: Today }) {
 
 function ItemRow({ item, last }: { item: TodayItem; last: boolean }) {
   const t = useT();
+  const router = useRouter();
   const when =
     item.when?.label === "late"
       ? t("{n} days late", { n: item.when.days })
@@ -92,7 +93,7 @@ function ItemRow({ item, last }: { item: TodayItem; last: boolean }) {
           ? t("in {n} days", { n: item.when.days })
           : null;
   const sub = [item.detail, item.amount !== undefined ? formatBdt(item.amount) : "", when ?? ""].filter(Boolean).join(" · ");
-  const open = () => openOnWeb(item.href);
+  const open = () => openHref(router, item.href);
   return (
     <Row
       title={item.title}

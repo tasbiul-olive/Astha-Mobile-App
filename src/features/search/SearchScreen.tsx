@@ -1,12 +1,12 @@
 import { useQuery } from "@tanstack/react-query";
-import { Stack } from "expo-router";
+import { Stack, useRouter } from "expo-router";
 import { useEffect, useState } from "react";
 import { ScrollView, StyleSheet, Text, TextInput, View } from "react-native";
 import { endpoints } from "@/api";
 import { qk } from "@/api/query";
 import { useT } from "@/i18n";
 import { formatBdt } from "@/lib/money";
-import { openOnWeb } from "@/lib/open-web";
+import { openHref } from "@/lib/open-href";
 import { colors, radius, space, text } from "@/theme";
 import { Card, Empty, ErrorView, Loading, Row } from "@/ui";
 
@@ -22,6 +22,7 @@ function useDebounced<T>(value: T, ms: number) {
 
 export function SearchScreen() {
   const t = useT();
+  const router = useRouter();
   const [input, setInput] = useState("");
   const q = useDebounced(input.trim(), 300);
   const result = useQuery({ queryKey: qk.search(q), queryFn: () => endpoints.search(q), enabled: q.length >= 2 });
@@ -42,7 +43,7 @@ export function SearchScreen() {
                 title={h.title}
                 sub={h.detail}
                 last={i === g.hits.length - 1}
-                onPress={() => openOnWeb(h.href)}
+                onPress={() => openHref(router, h.href)}
                 right={h.amount !== undefined ? <Text style={text.row}>{formatBdt(h.amount)}</Text> : null}
               />
             ))}

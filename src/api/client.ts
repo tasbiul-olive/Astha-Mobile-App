@@ -100,6 +100,7 @@ export function createApiClient({ baseUrl, tokens, onSignedOut, fetchImpl = fetc
   return {
     get: <T>(path: string, query?: Record<string, string>) => request<T>("GET", path, { query }),
     post: <T>(path: string, body: unknown = {}, opts: { auth?: boolean } = {}) => request<T>("POST", path, { body, auth: opts.auth }),
+    put: <T>(path: string, body: unknown = {}) => request<T>("PUT", path, { body }),
     patch: <T>(path: string, body: unknown = {}) => request<T>("PATCH", path, { body }),
   };
 }

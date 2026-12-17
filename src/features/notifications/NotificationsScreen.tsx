@@ -1,6 +1,6 @@
 import Ionicons from "@expo/vector-icons/Ionicons";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
-import { Stack } from "expo-router";
+import { Stack, useRouter } from "expo-router";
 import type { ComponentProps } from "react";
 import { FlatList, Pressable, RefreshControl, StyleSheet, Text, View } from "react-native";
 import { endpoints } from "@/api";
@@ -8,7 +8,7 @@ import { qk } from "@/api/query";
 import type { Notice } from "@/api/types";
 import { useT } from "@/i18n";
 import { timeAgo } from "@/lib/dates";
-import { openOnWeb } from "@/lib/open-web";
+import { openHref } from "@/lib/open-href";
 import { colors, space, text } from "@/theme";
 import { Empty, ErrorView, Loading } from "@/ui";
 
@@ -24,6 +24,7 @@ const ICONS: Record<string, ComponentProps<typeof Ionicons>["name"]> = {
 
 export function NotificationsScreen() {
   const t = useT();
+  const router = useRouter();
   const client = useQueryClient();
   const notices = useQuery({ queryKey: qk.notifications, queryFn: () => endpoints.notifications() });
   const markRead = useMutation({
@@ -36,7 +37,7 @@ export function NotificationsScreen() {
 
   const open = (n: Notice) => {
     if (!n.read) markRead.mutate([n.id]);
-    if (n.href) openOnWeb(n.href);
+    if (n.href) openHref(router, n.href);
   };
 
   return (

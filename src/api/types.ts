@@ -80,3 +80,214 @@ export type ApiErrorCode =
   | "admin_only"
   | "server_error"
   | "offline";
+
+// ─── Quotations (phase 2) ───────────────────────────────────────────
+
+export type QuotationStatus = "DRAFT" | "SUBMITTED" | "WON" | "LOST";
+export type QuoteFilter = "ALL" | "DRAFT" | "SUBMITTED" | "WAITING" | "WON" | "LOST";
+export type DisplayStatus = QuotationStatus | "EXPIRED";
+
+export type QuoteCounts = Record<QuoteFilter, number>;
+
+export type ClientQuoteGroup = {
+  clientId: string;
+  clientName: string;
+  count: number;
+  won: number;
+  sent: number;
+  waiting: number;
+  expiring: number;
+  total: number;
+  latestISO: string;
+};
+
+export type QuoteListItem = {
+  id: string;
+  number: string;
+  revision: number;
+  subject: string;
+  clientId: string;
+  clientName: string;
+  dateISO: string;
+  validUntilISO: string;
+  status: QuotationStatus;
+  displayStatus: DisplayStatus;
+  waitingApproval: boolean;
+  total: number;
+};
+
+export type QuoteList = {
+  client: { id: string; name: string; phone: string | null; contactName: string | null; winRate: number | null } | null;
+  items: QuoteListItem[];
+  nextBefore: string | null;
+};
+
+export type QuoteItem = {
+  id?: string;
+  title: string;
+  specification: string;
+  /** Formatted specification from the website: sent back unchanged keeps its formatting. */
+  specDoc: unknown;
+  quantity: number;
+  unit: string;
+  rate: number;
+  amount?: number;
+  productId: string | null;
+  /** Admins only. */
+  unitCost?: number | null;
+  costCalc?: unknown;
+};
+
+export type QuoteDetail = {
+  id: string;
+  number: string;
+  revision: number;
+  isLatest: boolean;
+  revisions: number;
+  letterhead: { id: string; name: string };
+  client: { id: string; name: string; phone: string | null; email: string | null; contactName: string | null };
+  toDesignation: string;
+  toName: string;
+  toAddress: string;
+  subject: string;
+  dateISO: string;
+  validityDays: number;
+  validUntilISO: string;
+  daysLeft: number;
+  status: QuotationStatus;
+  displayStatus: DisplayStatus;
+  pricesExcludeVat: boolean;
+  terms: string[];
+  notes: string;
+  subtotal: number;
+  discount: number;
+  total: number;
+  items: QuoteItem[];
+  costing: { cost: number | null; profit: number | null; marginPercent: number | null } | null;
+  approval: { status: "PENDING" | "APPROVED" | "REJECTED" | null; note: string | null; requestedBy: string | null; limit: number | null; needed: boolean };
+  lost: { reason: string | null; label: string; note: string | null; competitorName: string | null; competitorRate: number | null } | null;
+  workOrder: { id: string; number: string } | null;
+  createdBy: string | null;
+};
+
+export type ClientOption = { id: string; name: string; designation: string; address: string; phone: string };
+
+export type QuoteOptions = {
+  pads: { id: string; key: string; name: string }[];
+  clients: ClientOption[];
+  defaults: { dateISO: string; validityDays: number; terms: string[]; pricesExcludeVat: boolean };
+};
+
+/** What the website's saveQuotation takes. */
+export type QuoteInput = {
+  letterheadId: string;
+  clientId: string;
+  toDesignation: string;
+  toName: string;
+  toAddress: string;
+  subject: string;
+  dateISO: string;
+  validityDays: number;
+  pricesExcludeVat: boolean;
+  discount: number;
+  terms: string[];
+  notes: string;
+  items: {
+    title: string;
+    specification: string;
+    specDoc?: unknown;
+    productId: string | null;
+    costCalc?: unknown;
+    quantity: number;
+    unit: string;
+    rate: number;
+    unitCost: number | "";
+  }[];
+};
+
+export type Product = {
+  id: string;
+  name: string;
+  category: string | null;
+  unit: string;
+  rate: number | null;
+  specification: string;
+  specDoc: unknown;
+  winRate: number | null;
+  unitCost?: number | null;
+};
+
+export type Paper = { id: string; label: string; pricePerSheet: number };
+
+export type LostReason = "PRICE" | "DELIVERY" | "QUALITY" | "NO_REPLY" | "OTHER_SUPPLIER" | "OTHER";
+
+export type SendInfo = {
+  link: string;
+  phone: string;
+  email: string;
+  emailSubject: string;
+  message: string;
+  canEmail: boolean;
+  fileName: string;
+  shareDays: number;
+};
+
+// ─── Jobs (phase 3) ─────────────────────────────────────────────────
+
+export type WorkOrderStatus = "RUNNING" | "DELIVERED" | "BILLED" | "CLOSED" | "CANCELLED";
+export type JobFilter = "RUNNING" | "DELIVERED" | "BILLED" | "CLOSED" | "ALL";
+export type Deadline = { dateISO: string; days: number; label: "late" | "today" | "soon" } | null;
+
+export type JobListItem = {
+  id: string;
+  number: string;
+  title: string;
+  clientName: string;
+  woNumber: string | null;
+  status: WorkOrderStatus;
+  value: number;
+  deadline: Deadline;
+  steps: { done: number; total: number; current: string | null };
+  challans: number;
+  bills: number;
+};
+
+export type JobList = { counts: Record<"RUNNING" | "DELIVERED" | "BILLED" | "CLOSED", number>; items: JobListItem[] };
+
+export type JobStep = { name: string; doneISO: string | null };
+
+export type JobDetail = {
+  id: string;
+  number: string;
+  title: string;
+  client: { id: string; name: string };
+  quotation: { id: string; number: string; revision: number } | null;
+  woNumber: string | null;
+  woDateISO: string | null;
+  status: WorkOrderStatus;
+  stage: string;
+  stageLabel: string;
+  deadline: Deadline;
+  steps: JobStep[];
+  money: { orderValue: number; advanceReceived: number; billedTotal: number; received: number; due: number; unbilled: number };
+  costs: { actual: number; planned: number | null } | null;
+  items: { id: string; title: string; unit: string; rate: number; ordered: number; delivered: number; billed: number }[];
+  challans: { id: string; challanNo: string; dateISO: string; lines: number }[];
+  bills: { id: string; invoiceNo: string; dateISO: string; status: "DRAFT" | "SENT" | "CANCELLED"; netPayable: number; balance: number | null }[];
+};
+
+type DraftHead = { workOrder: { id: string; number: string; title: string; clientName: string; woNumber: string | null }; dateISO: string; subject: string };
+
+export type ChallanDraft = DraftHead & {
+  items: { workOrderItemId: string; title: string; specification: string; specDoc: unknown; unit: string; ordered: number; deliveredBefore: number; quantity: number }[];
+};
+
+export type BillDraft = DraftHead & {
+  challansUsed: boolean;
+  vatRate: number;
+  advanceAvailable: number;
+  advanceAdjusted: number;
+  discountAvailable: number;
+  discount: number;
+  items: { workOrderItemId: string; title: string; specification: string; specDoc: unknown; unit: string; rate: number; ordered: number; delivered: number; billedBefore: number; quantity: number }[];
+};

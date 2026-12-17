@@ -9,7 +9,10 @@ import { useT } from "@/i18n";
 import { colors } from "@/theme";
 import { Loading } from "@/ui";
 
-/** Providers, and the login gate: signed out → login screen only; signed in → the app. */
+/**
+ * Providers, and the login gate: signed out → login screen only; signed in → the app.
+ * Every signed-in screen must be listed inside the first Stack.Protected, or it is not guarded.
+ */
 export default function RootLayout() {
   const status = useAuth((s) => s.status);
   const restore = useAuth((s) => s.restore);
@@ -38,6 +41,13 @@ export default function RootLayout() {
               <Stack.Screen name="(tabs)" />
               <Stack.Screen name="search" options={{ headerShown: true, title: t("Search") }} />
               <Stack.Screen name="notifications" options={{ headerShown: true, title: t("Notifications") }} />
+              <Stack.Screen name="quotations/client/[clientId]" options={{ headerShown: true, title: t("Quotations") }} />
+              <Stack.Screen name="quotations/new" options={{ headerShown: true, title: t("New quotation") }} />
+              <Stack.Screen name="quotations/[id]/index" options={{ headerShown: true, title: t("Quotation") }} />
+              <Stack.Screen name="quotations/[id]/edit" options={{ headerShown: true, title: t("Change quotation") }} />
+              <Stack.Screen name="jobs/[id]/index" options={{ headerShown: true, title: t("Work order") }} />
+              <Stack.Screen name="jobs/[id]/challan" options={{ headerShown: true, title: t("New challan") }} />
+              <Stack.Screen name="jobs/[id]/bill" options={{ headerShown: true, title: t("New bill") }} />
             </Stack.Protected>
             <Stack.Protected guard={status === "signedOut"}>
               <Stack.Screen name="(auth)/login" />
