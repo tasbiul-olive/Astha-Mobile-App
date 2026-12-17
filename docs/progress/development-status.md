@@ -11,7 +11,8 @@ Status: 2026-12-18.
 | Later | Push notifications, fingerprint, Google sign-in, offline | Not started |
 | AIDLC | Phase 1 knowledge base on branch `aidlc` | Written |
 | AIDLC | Phase 2 standards, spec template, `CLAUDE.md` on branch `aidlc-phase-2` | Written |
-| AIDLC | Phase 3: 13 skills in `.claude/skills/` on branch `aidlc-phase-3` | Written, waiting for approval |
-| AIDLC | Phase 4 agents | Not started |
+| AIDLC | Phase 3: 13 skills in `.claude/skills/` on branch `aidlc-phase-3` | Written |
+| AIDLC | Phase 4: six agents in `.claude/agents/` on branch `aidlc-phase-4` | Written, waiting for approval |
+| AIDLC | Phases 5-7: workflow trial on a small feature, maintenance rules | Not started |
 
 PR #1 (Flutter version) was closed without merging when the app moved to React Native.

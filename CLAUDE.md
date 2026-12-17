@@ -43,6 +43,20 @@ Small fixes (one file, no new behaviour) can skip the spec but still need `npm r
     committed folders, store submissions) without approval. Never push to `main`; never open a PR
     without the owner's explicit yes.
 
+## Agents (`.claude/agents/<name>.md`)
+
+| Step | Agent | Writes |
+| --- | --- | --- |
+| 1 | `specification-agent` | `docs/specifications/<feature>.md` |
+| 2 | `specification-review-agent` | `docs/reviews/<feature>-spec-review.md` |
+| — | owner approves the spec | |
+| 3 | `task-breakdown-agent` | `docs/task-breakdown/<feature>-tasks.md` |
+| — | owner approves the plan | |
+| 4 | `implementation-agent` | code on the feature branch, `docs/implementation/<feature>.md` |
+| 5 | `code-review-agent` | `docs/reviews/<feature>-code-review.md` (back to 4 until Approve) |
+| 6 | `pull-request-agent` | PR description; opens the PR only on the owner's yes |
+| — | owner reviews and merges | |
+
 ## Skills (`.claude/skills/<name>/SKILL.md`)
 
 | Step | Skill |
