@@ -22,7 +22,9 @@ src/
   ui/         index.tsx (shared pieces), forms.tsx (fields, chips, sheets, bars)
 __tests__/    jest tests for pure code
 scripts/      sync-bn.mjs
-docs/         knowledge-base, decisions, progress
+docs/         knowledge-base, decisions, progress, templates, specifications, reviews,
+              task-breakdown, implementation
+.claude/      skills/<name>/SKILL.md (AI-DLC skills); CLAUDE.md at the root
 ```
 
 ## Where a new thing goes

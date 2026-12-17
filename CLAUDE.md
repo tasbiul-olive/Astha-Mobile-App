@@ -43,6 +43,17 @@ Small fixes (one file, no new behaviour) can skip the spec but still need `npm r
     committed folders, store submissions) without approval. Never push to `main`; never open a PR
     without the owner's explicit yes.
 
+## Skills (`.claude/skills/<name>/SKILL.md`)
+
+| Step | Skill |
+| --- | --- |
+| Understand the project or an area | `project-analysis`, `architecture-understanding` |
+| Spec and its review | `specification-writing`, `specification-review` |
+| Plan | `task-planning` |
+| Build | `phase-wise-implementation`, `mobile-screen-development`, `api-integration`, `mobile-api-change` (web repo side: routes, Prisma) |
+| Check | `testing-and-validation`, `code-review` |
+| Ship and keep docs true | `pull-request-preparation`, `documentation-maintenance` |
+
 ## Commands
 
 ```
