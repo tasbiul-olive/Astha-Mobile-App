@@ -25,12 +25,29 @@ export const qk = {
   paperPrices: ["paper-prices"] as const,
   jobs: (status: string) => ["jobs", "list", status] as const,
   job: (id: string) => ["jobs", "detail", id] as const,
+  money: ["money", "summary"] as const,
+  payments: (type: string, q: string) => ["money", "payments", type, q] as const,
+  payment: (id: string) => ["money", "payment", id] as const,
+  paymentOptions: (key: string) => ["money", "payment-options", key] as const,
+  billsDue: ["money", "bills-due"] as const,
+  cheques: (tab: string, highlight?: string) => ["money", "cheques", tab, highlight ?? ""] as const,
+  chequeOptions: ["money", "cheque-options"] as const,
+  accounts: ["money", "accounts"] as const,
 };
 
 /** After any change to quotations, jobs or bills: these lists and Today may have changed. */
 export const refreshSales = () =>
   Promise.all([
     queryClient.invalidateQueries({ queryKey: ["quotes"] }),
+    queryClient.invalidateQueries({ queryKey: ["jobs"] }),
+    queryClient.invalidateQueries({ queryKey: ["today"] }),
+    queryClient.invalidateQueries({ queryKey: ["me"] }),
+  ]);
+
+/** After a payment or cheque change: money lists, the jobs' money, Today and the bell may have changed. */
+export const refreshMoney = () =>
+  Promise.all([
+    queryClient.invalidateQueries({ queryKey: ["money"] }),
     queryClient.invalidateQueries({ queryKey: ["jobs"] }),
     queryClient.invalidateQueries({ queryKey: ["today"] }),
     queryClient.invalidateQueries({ queryKey: ["me"] }),

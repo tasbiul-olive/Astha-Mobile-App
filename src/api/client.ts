@@ -27,7 +27,7 @@ type Options = {
   fetchImpl?: typeof fetch;
 };
 
-type RequestOptions = { body?: unknown; query?: Record<string, string>; auth?: boolean };
+type RequestOptions = { body?: unknown; query?: Record<string, string>; auth?: boolean; headers?: Record<string, string> };
 
 const OFFLINE = "No connection. Check the internet and try again.";
 const FAILED = "Something went wrong. Try again.";
@@ -40,10 +40,10 @@ export function createApiClient({ baseUrl, tokens, onSignedOut, fetchImpl = fetc
   const root = `${baseUrl.replace(/\/+$/, "")}/api/m/v1/`;
   let refreshing: Promise<boolean> | null = null;
 
-  async function send(method: string, path: string, body: unknown, query: RequestOptions["query"], token: string | null) {
+  async function send(method: string, path: string, body: unknown, query: RequestOptions["query"], token: string | null, extra?: Record<string, string>) {
     const url = new URL(path, root);
     if (query) for (const [k, v] of Object.entries(query)) url.searchParams.set(k, v);
-    const headers: Record<string, string> = { Accept: "application/json" };
+    const headers: Record<string, string> = { Accept: "application/json", ...extra };
     if (body !== undefined) headers["Content-Type"] = "application/json";
     if (token) headers.Authorization = `Bearer ${token}`;
     let res: Response;
@@ -81,12 +81,12 @@ export function createApiClient({ baseUrl, tokens, onSignedOut, fetchImpl = fetc
 
   async function request<T>(method: string, path: string, opts: RequestOptions = {}): Promise<T> {
     const auth = opts.auth ?? true;
-    let { res, data } = await send(method, path, opts.body, opts.query, auth ? await tokens.getAccess() : null);
+    let { res, data } = await send(method, path, opts.body, opts.query, auth ? await tokens.getAccess() : null, opts.headers);
     if (res.ok) return data as T;
 
     let error = errorOf(res.status, data);
     if (auth && error.code === "token_expired" && (await refresh())) {
-      ({ res, data } = await send(method, path, opts.body, opts.query, await tokens.getAccess()));
+      ({ res, data } = await send(method, path, opts.body, opts.query, await tokens.getAccess(), opts.headers));
       if (res.ok) return data as T;
       error = errorOf(res.status, data);
     }
@@ -99,7 +99,8 @@ export function createApiClient({ baseUrl, tokens, onSignedOut, fetchImpl = fetc
 
   return {
     get: <T>(path: string, query?: Record<string, string>) => request<T>("GET", path, { query }),
-    post: <T>(path: string, body: unknown = {}, opts: { auth?: boolean } = {}) => request<T>("POST", path, { body, auth: opts.auth }),
+    post: <T>(path: string, body: unknown = {}, opts: { auth?: boolean; headers?: Record<string, string> } = {}) =>
+      request<T>("POST", path, { body, auth: opts.auth, headers: opts.headers }),
     put: <T>(path: string, body: unknown = {}) => request<T>("PUT", path, { body }),
     patch: <T>(path: string, body: unknown = {}) => request<T>("PATCH", path, { body }),
   };
