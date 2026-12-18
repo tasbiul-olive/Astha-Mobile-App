@@ -291,3 +291,114 @@ export type BillDraft = DraftHead & {
   discount: number;
   items: { workOrderItemId: string; title: string; specification: string; specDoc: unknown; unit: string; rate: number; ordered: number; delivered: number; billedBefore: number; quantity: number }[];
 };
+
+// ─── Money (phase 4) ────────────────────────────────────────────────
+// Copied by hand from the web's mobile API (src/lib/mobile/money.ts); keep them in step.
+
+export type PaymentType = "ADVANCE" | "BILL" | "SECURITY_RETURN";
+export type PaymentMethod = "BANK_TRANSFER" | "CHEQUE" | "CASH" | "MOBILE_BANKING";
+export type ChequeStatus = "RECEIVED" | "DEPOSITED" | "CLEARED" | "BOUNCED" | "RETURNED";
+export type ChequeTab = "WAITING" | "DEPOSITED" | "CLEARED" | "BOUNCED" | "ALL";
+
+export type MoneySummary = {
+  monthStartISO: string;
+  receivedThisMonth: number;
+  toCollect: number;
+  overdueBills: number;
+  chequesInHand: { amount: number; count: number };
+  /** Next 30 days. Admins only; null for staff. */
+  outlook: { moneyIn: number; moneyOut: number } | null;
+};
+
+export type PaymentRow = {
+  id: string;
+  dateISO: string;
+  type: PaymentType;
+  method: PaymentMethod;
+  reference: string | null;
+  client: { id: string; name: string };
+  workOrder: { id: string; number: string; title: string; woNumber: string | null } | null;
+  invoice: { id: string; invoiceNo: string } | null;
+  grossAmount: number;
+  vatDeducted: number;
+  aitDeducted: number;
+  retentionHeld: number;
+  netReceived: number;
+};
+
+export type PaymentList = { items: PaymentRow[]; nextBefore: string | null };
+
+export type PaymentDetail = PaymentRow & {
+  bankAccount: string | null;
+  notes: string | null;
+  account: { id: string; name: string } | null;
+  createdBy: string | null;
+  chequeId: string | null;
+  fromAdvanceRequest: boolean;
+};
+
+/** The Record payment form, as the website fills it. Amounts are text, as typed. */
+export type PaymentDraft = {
+  workOrderId: string;
+  invoiceId: string;
+  type: PaymentType;
+  dateISO: string;
+  method: PaymentMethod;
+  reference: string;
+  bankAccount: string;
+  accountId: string;
+  chequeId?: string;
+  grossAmount: string;
+  vatDeducted: string;
+  aitDeducted: string;
+  retentionHeld: string;
+  notes: string;
+};
+
+export type PaymentBillOption = { id: string; invoiceNo: string; netPayable: number; balance: number };
+export type PaymentWorkOrderOption = { id: string; label: string; due: number; bills: PaymentBillOption[] };
+export type PaymentOptions = { workOrders: PaymentWorkOrderOption[]; accounts: { id: string; name: string }[]; draft: PaymentDraft };
+
+export type BillDue = {
+  id: string;
+  invoiceNo: string;
+  workOrderId: string;
+  clientId: string;
+  client: string;
+  job: string;
+  dateISO: string;
+  dueISO: string | null;
+  overdueFromISO: string;
+  overdue: boolean;
+  balance: number;
+};
+
+export type ChequeRow = {
+  id: string;
+  status: ChequeStatus;
+  bank: string;
+  chequeNo: string;
+  amount: number;
+  chequeDateISO: string;
+  receivedDateISO: string;
+  depositedDateISO: string | null;
+  clearedDateISO: string | null;
+  bouncedDateISO: string | null;
+  client: { id: string; name: string };
+  workOrder: { id: string; number: string; title: string } | null;
+  paymentId: string | null;
+  notes: string | null;
+  /** The moves this user may make, worked out by the server. */
+  next: ChequeStatus[];
+};
+
+export type ChequeList = { tab: ChequeTab; counts: Record<ChequeTab, number>; inHand: { amount: number; count: number }; items: ChequeRow[] };
+export type ChequeOptions = { clients: { id: string; name: string }[]; jobs: { id: string; clientId: string; label: string }[] };
+export type ChequeInput = { clientId: string; workOrderId: string; chequeNo: string; bank: string; amount: string; chequeISO: string; receivedISO: string; notes: string };
+
+export type CashBook = {
+  total: number;
+  accounts: { id: string; name: string; kind: "CASH" | "BANK" | "MOBILE"; balance: number }[];
+  forecast: { label: string; moneyIn: number; moneyOut: number; balanceAfter: number }[];
+  inHand: { cheques: number; count: number };
+};

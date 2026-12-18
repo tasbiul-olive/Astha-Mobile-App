@@ -1,5 +1,3 @@
-import { PhaseScreen } from "@/features/placeholder/PhaseScreen";
+import { MoneyScreen } from "@/features/money/MoneyScreen";
 
-export default function Screen() {
-  return <PhaseScreen title="Money" phase={4} />;
-}
+export default MoneyScreen;

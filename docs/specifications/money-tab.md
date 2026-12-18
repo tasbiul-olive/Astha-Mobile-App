@@ -2,7 +2,7 @@
 
 - **File:** `docs/specifications/money-tab.md` (review: `docs/reviews/money-tab-spec-review.md`,
   branch: `money-tab`)
-- **Status:** In review (owner's answers to Q1–Q3 recorded 2026-12-18; waiting for approval to build)
+- **Status:** Approved by Logipi 2026-12-18 ("Start building"); built on branch `money-tab-build`, waiting for code review
 - **Author / date:** Claude (specification-agent), 2026-12-18
 - **Approved by / date:** not yet
 - **Mobile phase:** 4 (Money) in `docs/progress/development-status.md`

@@ -2,6 +2,18 @@ import { secureTokenStore } from "@/auth/token-store";
 import { createApiClient } from "./client";
 import type {
   BillDraft,
+  BillDue,
+  CashBook,
+  ChequeInput,
+  ChequeList,
+  ChequeOptions,
+  ChequeStatus,
+  ChequeTab,
+  MoneySummary,
+  PaymentDetail,
+  PaymentDraft,
+  PaymentList,
+  PaymentOptions,
   ChallanDraft,
   ClientQuoteGroup,
   JobDetail,
@@ -81,6 +93,20 @@ export const endpoints = {
   saveBill: (body: unknown) => api.post<{ id: string }>("bills", body),
   setBillStatus: (id: string, status: "DRAFT" | "SENT" | "CANCELLED") => api.post<{ ok: true }>(`bills/${id}/status`, { status }),
   sendBill: (id: string) => api.post<SendInfo>(`bills/${id}/send`),
+
+  // Money. Creates carry a request key made once per form, so a repeat saves only once.
+  money: () => api.get<MoneySummary>("money"),
+  payments: (p: { type?: string; q?: string; before?: string }) => api.get<PaymentList>("payments", clean({ type: p.type, q: p.q, before: p.before })),
+  payment: (id: string) => api.get<PaymentDetail>(`payments/${id}`),
+  paymentOptions: (p: { workOrderId?: string; invoiceId?: string; type?: string; chequeId?: string }) => api.get<PaymentOptions>("payments/options", clean(p)),
+  savePayment: (body: PaymentDraft, requestKey: string) =>
+    api.post<{ id: string; workOrderId: string }>("payments", body, { headers: { "Idempotency-Key": requestKey } }),
+  billsDue: () => api.get<{ items: BillDue[] }>("bills/due"),
+  cheques: (tab: ChequeTab, highlight?: string) => api.get<ChequeList>("cheques", clean({ tab, highlight })),
+  chequeOptions: () => api.get<ChequeOptions>("cheques/options"),
+  saveCheque: (body: ChequeInput, requestKey: string) => api.post<{ id: string }>("cheques", body, { headers: { "Idempotency-Key": requestKey } }),
+  setChequeStatus: (id: string, status: ChequeStatus, dateISO: string) => api.post<{ ok: true }>(`cheques/${id}/status`, { status, dateISO }),
+  accounts: () => api.get<CashBook>("accounts"),
 };
 
 /** Leaves out empty query values. */

@@ -48,6 +48,10 @@ export default function RootLayout() {
               <Stack.Screen name="jobs/[id]/index" options={{ headerShown: true, title: t("Work order") }} />
               <Stack.Screen name="jobs/[id]/challan" options={{ headerShown: true, title: t("New challan") }} />
               <Stack.Screen name="jobs/[id]/bill" options={{ headerShown: true, title: t("New bill") }} />
+              <Stack.Screen name="payments/new" options={{ headerShown: true, title: t("Record payment") }} />
+              <Stack.Screen name="payments/[id]" options={{ headerShown: true, title: t("Payment") }} />
+              <Stack.Screen name="cheques/new" options={{ headerShown: true, title: t("Add cheque") }} />
+              <Stack.Screen name="cash" options={{ headerShown: true, title: t("Cash and bank") }} />
             </Stack.Protected>
             <Stack.Protected guard={status === "signedOut"}>
               <Stack.Screen name="(auth)/login" />
