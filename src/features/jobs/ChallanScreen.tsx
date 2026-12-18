@@ -1,6 +1,6 @@
 import { useMutation, useQuery } from "@tanstack/react-query";
 import { Stack, useLocalSearchParams, useRouter } from "expo-router";
-import { useEffect, useState } from "react";
+import { useState } from "react";
 import { Alert, ScrollView, StyleSheet, Text, View } from "react-native";
 import { endpoints } from "@/api";
 import { errorMessage } from "@/api/client";
@@ -33,8 +33,13 @@ function Form({ d }: { d: ChallanDraft }) {
   const [dateISO, setDate] = useState(d.dateISO);
   const [subject, setSubject] = useState(d.subject);
   const [notes, setNotes] = useState("");
-  const [qtys, setQtys] = useState<string[]>([]);
-  useEffect(() => setQtys(d.items.map((it) => String(it.quantity))), [d]);
+  const [qtys, setQtys] = useState(() => d.items.map((it) => String(it.quantity)));
+  // A fresh draft from the server resets the quantities, as before, but during render instead of in an effect.
+  const [shownDraft, setShownDraft] = useState(d);
+  if (shownDraft !== d) {
+    setShownDraft(d);
+    setQtys(d.items.map((it) => String(it.quantity)));
+  }
 
   const save = useMutation({
     mutationFn: () =>

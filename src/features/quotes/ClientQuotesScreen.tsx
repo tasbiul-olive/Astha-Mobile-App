@@ -29,7 +29,7 @@ export function ClientQuotesScreen() {
           data={items}
           keyExtractor={(x) => x.id}
           contentContainerStyle={s.list}
-          refreshControl={<RefreshControl refreshing={q.isRefetching} onRefresh={() => q.refetch()} colors={[colors.brand]} />}
+          refreshControl={<RefreshControl refreshing={q.isRefetching} onRefresh={() => void q.refetch()} colors={[colors.brand]} />}
           onEndReached={() => q.hasNextPage && !q.isFetchingNextPage && q.fetchNextPage()}
           ListHeaderComponent={
             <View style={{ gap: space.md, marginBottom: space.sm }}>

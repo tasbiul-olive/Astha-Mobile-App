@@ -53,7 +53,7 @@ export function JobsScreen() {
           data={jobs.data.items}
           keyExtractor={(j) => j.id}
           contentContainerStyle={s.list}
-          refreshControl={<RefreshControl refreshing={jobs.isRefetching} onRefresh={() => jobs.refetch()} colors={[colors.brand]} />}
+          refreshControl={<RefreshControl refreshing={jobs.isRefetching} onRefresh={() => void jobs.refetch()} colors={[colors.brand]} />}
           renderItem={({ item }) => <JobCard j={item} />}
         />
       )}

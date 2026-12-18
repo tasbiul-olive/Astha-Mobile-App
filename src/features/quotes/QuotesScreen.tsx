@@ -65,7 +65,7 @@ function ByClient({ status }: { status: QuoteFilter }) {
       data={q.data.clients}
       keyExtractor={(c) => c.clientId}
       contentContainerStyle={s.list}
-      refreshControl={<RefreshControl refreshing={q.isRefetching} onRefresh={() => q.refetch()} colors={[colors.brand]} />}
+      refreshControl={<RefreshControl refreshing={q.isRefetching} onRefresh={() => void q.refetch()} colors={[colors.brand]} />}
       ItemSeparatorComponent={() => <View style={s.sep} />}
       renderItem={({ item }) => <ClientRow g={item} status={status} />}
     />
@@ -113,7 +113,7 @@ function AllQuotes({ status }: { status: QuoteFilter }) {
       data={items}
       keyExtractor={(x) => x.id}
       contentContainerStyle={[s.list, { gap: space.sm }]}
-      refreshControl={<RefreshControl refreshing={q.isRefetching} onRefresh={() => q.refetch()} colors={[colors.brand]} />}
+      refreshControl={<RefreshControl refreshing={q.isRefetching} onRefresh={() => void q.refetch()} colors={[colors.brand]} />}
       onEndReached={() => q.hasNextPage && !q.isFetchingNextPage && q.fetchNextPage()}
       onEndReachedThreshold={0.4}
       renderItem={({ item }) => <QuoteCard q={item} showClient />}

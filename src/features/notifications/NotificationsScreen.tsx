@@ -62,7 +62,7 @@ export function NotificationsScreen() {
         <FlatList
           data={notices.data.items}
           keyExtractor={(n) => n.id}
-          refreshControl={<RefreshControl refreshing={notices.isRefetching} onRefresh={() => notices.refetch()} colors={[colors.brand]} />}
+          refreshControl={<RefreshControl refreshing={notices.isRefetching} onRefresh={() => void notices.refetch()} colors={[colors.brand]} />}
           renderItem={({ item: n }) => (
             <Pressable onPress={() => open(n)} accessibilityRole="button" style={({ pressed }) => [s.item, !n.read && s.unread, pressed && { opacity: 0.7 }]}>
               <View style={[s.icon, n.kind === "cheque" && { backgroundColor: colors.dangerTint }]}>

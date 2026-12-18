@@ -1,6 +1,6 @@
 import { useMutation, useQuery } from "@tanstack/react-query";
 import { Stack, useLocalSearchParams, useRouter } from "expo-router";
-import { useEffect, useMemo, useState } from "react";
+import { useMemo, useState } from "react";
 import { Alert, ScrollView, StyleSheet, Text, View } from "react-native";
 import { endpoints } from "@/api";
 import { errorMessage } from "@/api/client";
@@ -38,13 +38,16 @@ function Form({ d }: { d: BillDraft }) {
   const [vat, setVat] = useState(String(d.vatRate));
   const [advance, setAdvance] = useState(d.advanceAdjusted ? String(d.advanceAdjusted) : "");
   const [discount, setDiscount] = useState(d.discount ? String(d.discount) : "");
-  const [qtys, setQtys] = useState<string[]>([]);
-  const [rates, setRates] = useState<string[]>([]);
+  const [qtys, setQtys] = useState(() => d.items.map((it) => String(it.quantity)));
+  const [rates, setRates] = useState(() => d.items.map((it) => String(it.rate)));
   const [sendId, setSendId] = useState<string | null>(null);
-  useEffect(() => {
+  // A fresh draft from the server resets the lines, as before, but during render instead of in an effect.
+  const [shownDraft, setShownDraft] = useState(d);
+  if (shownDraft !== d) {
+    setShownDraft(d);
     setQtys(d.items.map((it) => String(it.quantity)));
     setRates(d.items.map((it) => String(it.rate)));
-  }, [d]);
+  }
 
   const sums = useMemo(
     () => billSums(d.items.map((_, i) => ({ quantity: num(qtys[i] ?? "0"), rate: num(rates[i] ?? "0") })), num(vat), num(advance), num(discount)),

@@ -1,7 +1,7 @@
 import Ionicons from "@expo/vector-icons/Ionicons";
 import { useMutation, useQuery } from "@tanstack/react-query";
 import { Stack, useLocalSearchParams, useRouter } from "expo-router";
-import { useEffect, useState } from "react";
+import { useState } from "react";
 import { Alert, Pressable, ScrollView, StyleSheet, Switch, Text, View } from "react-native";
 import { endpoints } from "@/api";
 import { errorMessage } from "@/api/client";
@@ -29,31 +29,12 @@ export function QuoteEditorScreen({ editId }: { editId?: string }) {
   const existing = useQuote(editId ?? "");
   const [form, setForm] = useState<EditForm | null>(null);
 
-  useEffect(() => {
-    if (form || !options.data) return;
-    if (editId) {
-      if (existing.data) setForm(formFromQuote(existing.data));
-      return;
-    }
-    const o = options.data;
-    const start: EditForm = {
-      letterheadId: o.pads[0]?.id ?? "",
-      clientId: "",
-      toDesignation: "",
-      toName: "",
-      toAddress: "",
-      subject: "",
-      dateISO: o.defaults.dateISO,
-      validityDays: String(o.defaults.validityDays),
-      pricesExcludeVat: o.defaults.pricesExcludeVat,
-      discount: "",
-      terms: o.defaults.terms,
-      notes: "",
-      items: [],
-    };
-    const c = o.clients.find((x) => x.id === clientId);
-    setForm(c ? withClient(start, c) : start);
-  }, [form, options.data, existing.data, editId, clientId]);
+  // Start the form once the options (and, when changing a quotation, the quotation) have loaded.
+  // Set during render rather than in an effect; it runs once because form is no longer null after.
+  if (!form && options.data) {
+    const start = startForm(options.data, editId, existing.data, clientId);
+    if (start) setForm(start);
+  }
 
   const title = editId ? t("Change quotation") : t("New quotation");
   if (options.isError) return <ErrorView error={options.error} onRetry={() => options.refetch()} retryLabel={t("Try again")} />;
@@ -262,3 +243,31 @@ const s = StyleSheet.create({
   amount: { fontSize: 15, fontWeight: "700", color: colors.ink, fontVariant: ["tabular-nums"] },
   totalBox: { backgroundColor: colors.white, borderWidth: 1, borderColor: colors.line, borderRadius: radius.lg, padding: 14 },
 });
+
+/** The form to start from: the quotation being changed, or a new one with the defaults (and the client, if one was picked). */
+function startForm(
+  o: QuoteOptions,
+  editId: string | undefined,
+  quote: Parameters<typeof formFromQuote>[0] | undefined,
+  clientId: string | undefined,
+): EditForm | null {
+  // Changing a quotation waits until it has loaded.
+  if (editId) return quote ? formFromQuote(quote) : null;
+  const start: EditForm = {
+    letterheadId: o.pads[0]?.id ?? "",
+    clientId: "",
+    toDesignation: "",
+    toName: "",
+    toAddress: "",
+    subject: "",
+    dateISO: o.defaults.dateISO,
+    validityDays: String(o.defaults.validityDays),
+    pricesExcludeVat: o.defaults.pricesExcludeVat,
+    discount: "",
+    terms: o.defaults.terms,
+    notes: "",
+    items: [],
+  };
+  const c = o.clients.find((x) => x.id === clientId);
+  return c ? withClient(start, c) : start;
+}
