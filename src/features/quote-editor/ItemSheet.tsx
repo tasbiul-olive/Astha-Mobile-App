@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useState } from "react";
 import { Text, View } from "react-native";
 import { useT } from "@/i18n";
 import { formatBdt } from "@/lib/money";
@@ -25,7 +25,12 @@ export function ItemSheet({
   const t = useT();
   const [it, setIt] = useState<EditItem | null>(item);
   const [costOpen, setCostOpen] = useState(false);
-  useEffect(() => setIt(item), [item]);
+  // Opening the sheet on another item starts from that item (set during render, not in an effect).
+  const [shownItem, setShownItem] = useState(item);
+  if (shownItem !== item) {
+    setShownItem(item);
+    setIt(item);
+  }
   if (!it) return null;
   const set = (k: keyof EditItem) => (v: string) =>
     // Changing the specification here drops the website's formatting for it.

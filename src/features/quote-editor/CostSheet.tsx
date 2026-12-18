@@ -1,5 +1,5 @@
 import { useQuery } from "@tanstack/react-query";
-import { useEffect, useMemo, useState } from "react";
+import { useMemo, useState } from "react";
 import { Pressable, Text, View } from "react-native";
 import { endpoints } from "@/api";
 import { qk } from "@/api/query";
@@ -35,9 +35,13 @@ export function CostSheet({
   const [margin, setMargin] = useState("30");
   const [paperOpen, setPaperOpen] = useState(false);
 
-  useEffect(() => {
+  // Each time the sheet opens (or what it opens on changes), start from the saved inputs.
+  // Done during render rather than in an effect, so there is no extra render with old values.
+  const [openedOn, setOpenedOn] = useState<{ visible: boolean; saved: unknown; quantity: string } | null>(null);
+  if (!openedOn || openedOn.visible !== visible || openedOn.saved !== saved || openedOn.quantity !== quantity) {
+    setOpenedOn({ visible, saved, quantity });
     if (visible) setC({ ...(costInputsOf(saved) ?? EMPTY_COST), quantity: quantity || costInputsOf(saved)?.quantity || "" });
-  }, [visible, saved, quantity]);
+  }
 
   const r = useMemo(() => computeCost(c), [c]);
   const m = Math.min(95, Math.max(0, toNumber(margin)));

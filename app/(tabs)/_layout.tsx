@@ -1,14 +1,19 @@
 import Ionicons from "@expo/vector-icons/Ionicons";
 import { Tabs } from "expo-router";
 import type { ComponentProps } from "react";
+import type { ColorValue } from "react-native";
 import { useT } from "@/i18n";
 import { colors } from "@/theme";
 
 type IconName = ComponentProps<typeof Ionicons>["name"];
 
-const tabIcon =
-  (outline: IconName, filled: IconName) =>
-  ({ focused, color, size }: { focused: boolean; color: string; size: number }) => <Ionicons name={focused ? filled : outline} size={size} color={color} />;
+const tabIcon = (outline: IconName, filled: IconName) =>
+  function TabIcon({ focused, color, size }: { focused: boolean; color: ColorValue; size: number }) {
+    // The tab bar's color type also allows numbers and native colors, which Ionicons doesn't take.
+    // Our tint colors are plain strings, so fall back to the same tints if anything else arrives.
+    const tint = typeof color === "string" ? color : focused ? colors.brand : colors.muted;
+    return <Ionicons name={focused ? filled : outline} size={size} color={tint} />;
+  };
 
 /** Five tabs, as in the design: Today, Quotes, Jobs, Money, More. */
 export default function TabsLayout() {

@@ -1,5 +1,5 @@
 import { useMutation, useQuery } from "@tanstack/react-query";
-import { useEffect, useState } from "react";
+import { useState } from "react";
 import { Alert, Share, Text, View } from "react-native";
 import { endpoints } from "@/api";
 import { errorMessage } from "@/api/client";
@@ -25,13 +25,14 @@ export function SendSheet({ kind, id, visible, onClose }: { kind: "quotation" | 
   const [message, setMessage] = useState("");
   const [phone, setPhone] = useState("");
   const [to, setTo] = useState("");
-  useEffect(() => {
-    if (info.data) {
-      setMessage(info.data.message);
-      setPhone(info.data.phone);
-      setTo(info.data.email);
-    }
-  }, [info.data]);
+  // Fill the fields each time the server sends new details (during render, not in an effect).
+  const [filledFrom, setFilledFrom] = useState<typeof info.data>(undefined);
+  if (info.data && info.data !== filledFrom) {
+    setFilledFrom(info.data);
+    setMessage(info.data.message);
+    setPhone(info.data.phone);
+    setTo(info.data.email);
+  }
 
   const sendEmail = useMutation({
     mutationFn: () => endpoints.emailQuote(id, { to, subject: info.data?.emailSubject ?? "", message }),
