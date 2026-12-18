@@ -50,3 +50,12 @@ native code; screens follow `Stack.Protected`, React Query, `t()`.
 left. When the owner answers, the spec is updated to match and can be approved without another
 full review, unless an answer adds costs or reports (Q1), which would need their own sections and a
 new review.
+
+## Re-check after the owner's answers (2026-12-18)
+
+The owner chose the suggested answers. The spec now keeps costs and reports out (Q1), keeps edits
+and deletes on the website (Q2), and adds duplicate protection: an `Idempotency-Key` header on
+`POST payments` and `POST cheques`, one new web table (section 8), FR-21 and AC-22. No answer added
+scope, so no full review is needed. No Blocking findings and no open questions are left.
+
+**Approve** (from review; the owner's approval of the spec is still needed before building).

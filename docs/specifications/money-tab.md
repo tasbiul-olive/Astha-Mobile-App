@@ -2,7 +2,7 @@
 
 - **File:** `docs/specifications/money-tab.md` (review: `docs/reviews/money-tab-spec-review.md`,
   branch: `money-tab`)
-- **Status:** In review (review done, waiting for the owner's answers to Q1–Q3)
+- **Status:** In review (owner's answers to Q1–Q3 recorded 2026-12-18; waiting for approval to build)
 - **Author / date:** Claude (specification-agent), 2026-12-18
 - **Approved by / date:** not yet
 - **Mobile phase:** 4 (Money) in `docs/progress/development-status.md`
@@ -36,10 +36,10 @@ outlook, because the website shows those to admins only (`/accounts` uses `requi
 It replaces opening these website pages on the phone: `/payments`, `/payments/new`,
 `/payments/<id>`, `/cheques`, the Unpaid tab of `/bills`, and `/accounts`.
 
-**Not in this version** (see question Q1 in section 14): costs (expenses, supplier bills and
-supplier payments), reports, advance requests, hand-typed cash book entries, and changing or
-deleting a saved payment or cheque (question Q2). These stay on the website and the app opens the
-website for them.
+**Not in this version** (owner's decisions Q1 and Q2 in section 14): costs (expenses, supplier
+bills and supplier payments) and reports, which get their own spec later; advance requests;
+hand-typed cash book entries; and changing or deleting a saved payment or cheque. These stay on the
+website and the app opens the website for them.
 
 ## 2. Business requirements
 
@@ -126,7 +126,8 @@ Record payment (`Got paid`):
 - **FR-20** Choosing a bill fills the amount with what is left on it. VAT, AIT and retention have
   quick % buttons; "Reached you" (net) updates as the user types, using the website's formula
   (amount − VAT − AIT − retention). It is a preview; the server saves its own figure.
-- **FR-21** Save sends the payment once. On success the app goes back, refreshes Money, Today, the
+- **FR-21** Save sends the payment once, with a request key made when the form opens (section 7),
+  so a repeat after a lost answer is saved only once. On success the app goes back, refreshes Money, Today, the
   jobs and the bell count, and shows "Payment saved". When the method is Cheque or VAT was kept, a
   note reminds the user to keep the VDS certificate (photos come in a later phase).
 - **FR-22** Opened from a cheque, the form is filled from the cheque (method Cheque, reference
@@ -231,11 +232,11 @@ order screen opened from a payment or bill; `GET today` (exists) keeps its `summ
 | 2 | `GET payments?type=&method=&from=&to=&q=&before=` | `{ items, nextBefore }`, 30 a page, newest first; item: `id, dateISO, client, workOrder {id,title,woNumber} \| null, type, invoiceNo \| null, method, reference, grossAmount, vatDeducted, aitDeducted, retentionHeld, netReceived` | the `where`, `orderBy` and search of `payments/page.tsx`; cursor as `quotationList` in `lib/mobile/sales.ts` |
 | 3 | `GET payments/:id` | the item above plus `bankAccount, account {id,name} \| null, notes, createdBy, chequeId \| null` | `payments/[id]/page.tsx` |
 | 4 | `GET payments/options?workOrderId=&invoiceId=&type=&chequeId=` | `{ workOrders: [{ id, label, due, bills: [{ id, invoiceNo, netPayable, balance }] }], accounts: [{ id, name }], draft }`; `draft` is the filled form | `getWorkOrderOptions()` (`payments/data.ts`), `accountOptions()` (`lib/accounts.ts`), the filling logic of `payments/new/page.tsx` |
-| 5 | `POST payments` | body = the website's `PaymentInput` without `id`; answers `{ id, workOrderId }` | `savePayment` (`payments/actions.ts`) via `runAction`; `{ ok:false, error }` → 400 `invalid` with the message |
+| 5 | `POST payments` | header `Idempotency-Key`; body = the website's `PaymentInput` without `id`; answers `{ id, workOrderId }` | `savePayment` (`payments/actions.ts`) via `runAction`; `{ ok:false, error }` → 400 `invalid` with the message |
 | 6 | `GET bills/due` | `{ items: [{ id, invoiceNo, workOrderId, clientId, client, job, dateISO, dueISO, overdueFromISO, balance }] }` sorted as FR-17 | `openBills()` and `overdueFrom()` in `lib/today.ts` |
 | 7 | `GET cheques?tab=WAITING\|DEPOSITED\|CLEARED\|BOUNCED\|ALL&highlight=` | `{ counts, inHand: { amount, count }, items: [{ id, status, bank, chequeNo, amount, chequeDateISO, receivedDateISO, depositedDateISO, clearedDateISO, bouncedDateISO, client {id,name}, workOrder {id,number,title} \| null, paymentId, notes, next: [statuses this user may set] }] }`, at most 300 | `cheques/page.tsx`; `next` worked out on the server from the same `NEXT` map as `setChequeStatus` (moved to a shared export, not copied), the payment link and the user's role |
 | 8 | `GET cheques/options` | `{ clients: [{ id, name }], jobs: [{ id, clientId, label }] }` | the client and job lists of `cheques/page.tsx` |
-| 9 | `POST cheques` | body `{ clientId, workOrderId, chequeNo, bank, amount, chequeISO, receivedISO, notes }`; answers `{ id }` | `saveCheque` (`cheques/actions.ts`) via `runAction`, `id` left out |
+| 9 | `POST cheques` | header `Idempotency-Key`; body `{ clientId, workOrderId, chequeNo, bank, amount, chequeISO, receivedISO, notes }`; answers `{ id }` | `saveCheque` (`cheques/actions.ts`) via `runAction`, `id` left out |
 | 10 | `POST cheques/:id/status` | body `{ status, dateISO }`; answers `{ ok: true }` | `setChequeStatus` via `runAction`; error → 400/409 `invalid` with its message |
 | 11 | `GET accounts` | `{ total, accounts: [{ id, name, kind, balance }], forecast: [{ label, moneyIn, moneyOut, balanceAfter }], inHand }` | `loadBook()` and `forecast()` in `lib/accounts.ts`; route made with `mobileRoute(..., { admin: true })` → 403 `admin_only` for staff |
 
@@ -259,9 +260,12 @@ App side:
 
 ## 8. Database changes
 
-The phone has no database. Web side: **none** for the calls above. If the owner says yes to
-duplicate protection (question Q3), the web needs one small table to remember request keys (for
-example `MobileRequest { key, userId, route, response, createdAt }`) and a migration.
+The phone has no database. Web side: one small new table for duplicate protection (owner's
+decision Q3), for example `MobileRequest { key, userId, route, response, createdAt }`, unique on
+`key` and `userId`, with a migration. `POST payments` and `POST cheques` take an
+`Idempotency-Key` header (a random id the phone makes once per form). When the same user sends the
+same key again, the route answers the saved first answer and saves nothing new. A missing key is
+refused with 400 `invalid`. Keys older than 7 days can be removed. No other table changes.
 
 ## 9. Validation rules
 
@@ -309,9 +313,9 @@ On the phone (help only; the server checks again with the same rules):
   must not push the client name off the row.
 - Partial payments: a bill paid in parts shows only what is left; paying the rest removes it from
   Bills due.
-- Payment typed twice on a weak connection: for a bill payment the server refuses the second one
-  when it would pay more than is due; an advance or retention payment could be saved twice
-  (question Q3). The Save button is disabled while saving.
+- Payment or cheque sent twice on a weak connection: the repeat carries the same request key, so
+  the server answers the first result and saves nothing new (section 8). The Save button is
+  disabled while saving. A new form gets a new key.
 - A bill cancelled or a job changed on the website while the form is open: the server refuses with
   its message; the app refreshes the options.
 - A cheque moved on the website meanwhile: the move may be refused with the server's message (for
@@ -347,6 +351,7 @@ On the phone (help only; the server checks again with the same rules):
 - [ ] AC-19 (section 4) Every new word appears in Bangla when Bangla is on; amounts use lakh grouping.
 - [ ] AC-20 (section 4, 10) Every screen has loading, error with Retry and empty states; a failed Save offline keeps the form.
 - [ ] AC-21 `npm run check` passes; pure helpers (status line text, net preview, cheque moves shown, overdue days) have tests in `__tests__/`.
+- [ ] AC-22 (FR-21, section 8) Sending the same payment or cheque twice with the same key saves one record and both answers carry the same id; a request with no key is refused.
 
 ## 14. Dependencies and constraints
 
@@ -368,20 +373,13 @@ On the phone (help only; the server checks again with the same rules):
 with the new types; M5 applies again (the screens need the new web routes deployed); M7 (no
 offline) stays.
 
-**Open questions for the owner:**
+**Owner's decisions (2026-12-18, Logipi: "Use your suggestions"):**
 
-- **Q1 Scope.** This version covers payments, cheques, bills due and Cash and bank (read only).
-  Should costs (add an expense, pay a supplier) and reports also be in the Money tab now, or in a
-  later spec? Suggested: later, as their own spec, to keep this one small enough to build and test.
-- **Q2 Changes and deletes.** On the website only admins can change or delete a saved payment, and
-  the person who added a cheque (or an admin) can change or delete it. Should the phone offer these
-  too, or keep them on the website for now? Suggested: website for now; the phone shows
-  "Open on website".
-- **Q3 Duplicate protection.** On a weak connection a payment or cheque could be sent twice. Bill
-  payments are already protected by the website's "can't pay more than is due" check, but advances,
-  retention and cheques are not. Should the web add a request key so a repeat is saved only once
-  (one small table and migration, section 8)? Suggested: yes, for `POST payments` and
-  `POST cheques`.
+- **Q1 Scope:** costs (expenses, supplier payments) and reports are not in this spec; they get their
+  own spec later.
+- **Q2 Changes and deletes:** changing or deleting a saved payment or cheque stays on the website;
+  the phone shows "Open on website".
+- **Q3 Duplicate protection:** yes, for `POST payments` and `POST cheques` (sections 7 and 8).
 
 Facts not found and assumed (correct them if wrong): the 30-day line is admin only because the
 website's forecast is on the admin-only Cash and bank page; "Received this month" counts the amount

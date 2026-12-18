@@ -7,7 +7,7 @@ Status: 2026-12-18.
 | 1 | Login, Today, search, bell (React Native) | Merged (PR #2, 2026-12-17) |
 | 2 | Quotations: by client, list, new, catalog, cost calculator, detail, lost, send, approve | Open PR #3 (needs web PR #22) |
 | 3 | Jobs: list, work order and steps, new challan, new bill | Open PR #3 |
-| 4 | Money: payments, cheques | Spec written and reviewed (`docs/specifications/money-tab.md`, branch `money-tab`), waiting for the owner's answers and approval; tab is still a placeholder |
+| 4 | Money: payments, cheques | Spec reviewed, owner's scope answers recorded (`docs/specifications/money-tab.md`, branch `money-tab`); waiting for approval to build; tab is still a placeholder |
 | Later | Push notifications, fingerprint, Google sign-in, offline | Not started |
 | AIDLC | Phase 1 knowledge base on branch `aidlc` | Written |
 | AIDLC | Phase 2 standards, spec template, `CLAUDE.md` on branch `aidlc-phase-2` | Written |
