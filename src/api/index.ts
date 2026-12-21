@@ -9,7 +9,17 @@ import type {
   ChequeOptions,
   ChequeStatus,
   ChequeTab,
+  CostsSummary,
+  ExpenseDetail,
+  ExpenseInput,
+  ExpenseList,
+  ExpenseOptions,
   MoneySummary,
+  PayDraft,
+  PayOptions,
+  SupplierDetail,
+  SupplierList,
+  YearReport,
   PaymentDetail,
   PaymentDraft,
   PaymentList,
@@ -107,6 +117,22 @@ export const endpoints = {
   saveCheque: (body: ChequeInput, requestKey: string) => api.post<{ id: string }>("cheques", body, { headers: { "Idempotency-Key": requestKey } }),
   setChequeStatus: (id: string, status: ChequeStatus, dateISO: string) => api.post<{ ok: true }>(`cheques/${id}/status`, { status, dateISO }),
   accounts: () => api.get<CashBook>("accounts"),
+
+  // Costs, suppliers and reports (admins only). Creates carry a request key, as above.
+  costs: () => api.get<CostsSummary>("costs"),
+  expenses: (p: { kind?: string; unpaid?: string; q?: string; before?: string }) => api.get<ExpenseList>("expenses", clean(p)),
+  expense: (id: string) => api.get<ExpenseDetail>(`expenses/${id}`),
+  expenseOptions: (p: { workOrderId?: string; supplierId?: string }) => api.get<ExpenseOptions>("expenses/options", clean(p)),
+  saveExpense: (body: ExpenseInput, requestKey: string) =>
+    api.post<{ id: string; workOrderId: string | null }>("expenses", body, { headers: { "Idempotency-Key": requestKey } }),
+  payOptions: (p: { supplierId?: string; expenseId?: string }) => api.get<PayOptions>("expenses/pay-options", clean(p)),
+  paySupplier: (body: PayDraft, requestKey: string) =>
+    api.post<{ supplierId: string | null; expenseId: string | null }>("expenses/pay", body, { headers: { "Idempotency-Key": requestKey } }),
+  suppliers: (q?: string) => api.get<SupplierList>("suppliers", clean({ q })),
+  supplier: (id: string) => api.get<SupplierDetail>(`suppliers/${id}`),
+  saveSupplier: (body: { name: string; category: string; phone: string }, requestKey: string) =>
+    api.post<{ id: string; name: string; category: string | null }>("suppliers", body, { headers: { "Idempotency-Key": requestKey } }),
+  report: (year?: number, fiscal?: boolean) => api.get<YearReport>("reports", clean({ year: year ? String(year) : undefined, fy: fiscal ? "1" : undefined })),
 };
 
 /** Leaves out empty query values. */

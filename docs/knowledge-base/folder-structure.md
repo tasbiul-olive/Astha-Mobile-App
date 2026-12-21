@@ -1,21 +1,23 @@
 # Folder structure (mobile)
 
-Status: 2026-12-18.
+Status: 2026-12-21.
 
 ```
 app/                         screens by URL (Expo Router); thin files that render a feature screen
   _layout.tsx                providers + sign-in gate; EVERY signed-in route is listed here
   (auth)/login.tsx
-  (tabs)/                    bottom tabs: index (Today), quotes, jobs, money (placeholder), more
+  (tabs)/                    bottom tabs: index (Today), quotes, jobs, money (payments, cheques, bills due, costs), more
   quotations/new, quotations/[id]/index|edit, quotations/client/[clientId]
   jobs/[id]/index|challan|bill
+  payments/new|[id], cheques/new, cash (admins)
+  expenses/new|pay|[id], suppliers/index|new|[id], reports (admins: costs and reports)
   search.tsx, notifications.tsx
 src/
   api/        client.ts (fetch, tokens, refresh), index.ts (endpoints, API_URL),
-              query.ts (query client, keys qk, refreshSales), types.ts (answer shapes)
+              query.ts (query client, keys qk, refreshSales, refreshMoney, refreshCosts), types.ts (answer shapes)
   auth/       store.ts (sign-in state), token-store.ts (secure storage)
   features/   one folder per area: auth, today, search, notifications, quotes, quote-editor,
-              send, jobs, more, placeholder; screens, hooks (use-*.ts), pure helpers
+              send, jobs, money, costs, reports, more, placeholder; screens, hooks (use-*.ts), pure helpers
   i18n/       index.ts (useT, language store), translate.ts, bn.web.ts (copied), bn.mobile.ts
   lib/        contact, costing (copied), dates, money, open-href, open-web
   theme/      colours, spacing, type

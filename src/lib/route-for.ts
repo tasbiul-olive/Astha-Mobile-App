@@ -5,7 +5,7 @@ export type PhoneRoute = { pathname: string; params?: Record<string, string> };
 const pick = (search: URLSearchParams, keys: string[]) =>
   Object.fromEntries(keys.map((k) => [k, search.get(k) ?? ""]).filter(([, v]) => v)) as Record<string, string>;
 
-/** The phone screen for a web address, or null to open the website. Cash and bank only for admins. */
+/** The phone screen for a web address, or null to open the website. Cash and bank, costs, suppliers and reports only for admins. */
 export function routeFor(href: string, isAdmin: boolean): PhoneRoute | null {
   const [pathPart = "", queryPart = ""] = href.split("#")[0]!.split("?");
   const path = pathPart.replace(/\/+$/, "") || "/";
@@ -20,5 +20,18 @@ export function routeFor(href: string, isAdmin: boolean): PhoneRoute | null {
   if (path === "/payments") return { pathname: "/money", params: { view: "payments" } };
   if (path === "/cheques") return { pathname: "/money", params: { view: "cheques", ...pick(search, ["highlight", "tab"]) } };
   if (path === "/accounts" && isAdmin) return { pathname: "/cash" };
+
+  // Costs, suppliers and reports are admin pages on the website; staff keep the website link.
+  if (!isAdmin) return null;
+  if (path === "/expenses") return { pathname: "/money", params: { view: "costs" } };
+  if (path === "/expenses/new") return { pathname: "/expenses/new", params: pick(search, ["workOrderId", "supplierId"]) };
+  if (path === "/expenses/pay") return { pathname: "/expenses/pay", params: pick(search, ["supplierId", "expenseId"]) };
+  const e = path.match(/^\/expenses\/([^/]+)$/);
+  if (e) return { pathname: "/expenses/[id]", params: { id: e[1]! } };
+  if (path === "/suppliers") return { pathname: "/suppliers" };
+  if (path === "/suppliers/new") return { pathname: "/suppliers/new" };
+  const sp = path.match(/^\/suppliers\/([^/]+)$/);
+  if (sp) return { pathname: "/suppliers/[id]", params: { id: sp[1]! } };
+  if (path === "/reports") return { pathname: "/reports", params: pick(search, ["year", "fy"]) };
   return null;
 }

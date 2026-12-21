@@ -15,6 +15,8 @@ export const colors = {
   danger: "#b42318",
   dangerTint: "#fdecea",
   unreadTint: "#f9fcfa",
+  /** Expenses bars on Reports (the website's chart colour). */
+  costBar: "#d08a1e",
 } as const;
 
 export const space = { xs: 4, sm: 8, md: 12, lg: 16, xl: 24 } as const;

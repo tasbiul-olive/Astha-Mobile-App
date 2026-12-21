@@ -108,10 +108,13 @@ function Detail({ j, refreshing, onRefresh }: { j: JobDetail; refreshing: boolea
           <StatTile label={t("Due")} value={formatBdtShort(j.money.due)} />
         </View>
         {j.costs ? (
-          <Text style={text.sub}>
-            {t("Costs so far {a}", { a: formatBdt(j.costs.actual) })}
-            {j.costs.planned !== null ? ` · ${t("planned {p}", { p: formatBdt(j.costs.planned) })}` : ""}
-          </Text>
+          <View style={{ flexDirection: "row", alignItems: "center", gap: space.sm }}>
+            <Text style={[text.sub, { flex: 1 }]}>
+              {t("Costs so far {a}", { a: formatBdt(j.costs.actual) })}
+              {j.costs.planned !== null ? ` · ${t("planned {p}", { p: formatBdt(j.costs.planned) })}` : ""}
+            </Text>
+            <Button small kind="outline" icon="receipt-outline" label={t("Add a cost")} onPress={() => router.push({ pathname: "/expenses/new", params: { workOrderId: j.id } })} />
+          </View>
         ) : null}
 
         <Card title={t("Job progress")}>

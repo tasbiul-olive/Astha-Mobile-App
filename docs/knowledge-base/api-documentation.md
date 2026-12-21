@@ -30,15 +30,25 @@ the app calls it. When the two disagree, the contract and the web code win, and 
 | `jobs`, `job`, `saveSteps`, `setJobStatus` | `GET work-orders`, `GET work-orders/:id`, `PUT …/steps`, `POST …/status` | Jobs |
 | `challanDraft`, `saveChallan` | `GET work-orders/:id/challan-draft`, `POST challans` | New challan |
 | `billDraft`, `saveBill`, `setBillStatus`, `sendBill` | `GET …/bill-draft`, `POST bills`, `POST bills/:id/status`, `POST bills/:id/send` | New bill |
+| `money`, `payments`, `payment`, `paymentOptions`, `savePayment` | `GET money`, `GET payments`, `GET payments/:id`, `GET payments/options`, `POST payments` (key) | Money tab, Record payment |
+| `billsDue`, `cheques`, `chequeOptions`, `saveCheque`, `setChequeStatus`, `accounts` | `GET bills/due`, `GET cheques`, `GET cheques/options`, `POST cheques` (key), `POST cheques/:id/status`, `GET accounts` (admin) | Money tab, Add cheque, Cash and bank |
+| `costs`, `expenses`, `expense` | `GET costs`, `GET expenses`, `GET expenses/:id` (admin) | Money tab Costs view, Expense |
+| `expenseOptions`, `saveExpense` | `GET expenses/options`, `POST expenses` (key) (admin) | Add a cost |
+| `payOptions`, `paySupplier` | `GET expenses/pay-options`, `POST expenses/pay` (key) (admin) | Pay a supplier |
+| `suppliers`, `supplier`, `saveSupplier` | `GET suppliers`, `GET suppliers/:id`, `POST suppliers` (key) (admin) | Suppliers, Supplier, New supplier |
+| `report` | `GET reports?year=&fy=1` (admin) | Reports |
 
 Answer shapes are copied by hand into `src/api/types.ts` (known issue M1).
 
 ## Cache keys and refreshing
 
 Keys live in `qk` (`src/api/query.ts`). After a quotation or job write, `refreshSales()`
-invalidates the lists, details and Today. `openHref()` (`src/lib/open-href.ts`) turns the web
+invalidates the lists, details and Today. After a payment or cheque, `refreshMoney()`; after a
+cost, supplier payment or new supplier, `refreshCosts()` (costs, reports, money, jobs and Today).
+Creates send an `Idempotency-Key` made once per open form (`newRequestKey()`). `openHref()` (`src/lib/open-href.ts`) turns the web
 `href`s found in Today, search and the bell into phone screens, and opens the website
-(`open-web.ts`) for pages the app does not have yet.
+(`open-web.ts`) for pages the app does not have yet; `routeFor()` decides, and sends costs,
+suppliers and reports links to the phone for admins only.
 
 ## Changing a call
 

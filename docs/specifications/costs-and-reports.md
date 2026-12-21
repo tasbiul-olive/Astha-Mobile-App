@@ -2,9 +2,9 @@
 
 - **File:** `docs/specifications/costs-and-reports.md` (review: `docs/reviews/costs-and-reports-spec-review.md`,
   branch: `costs-reports`)
-- **Status:** In review: review findings 1–5 fixed; owner questions Q1–Q5 in section 14 open
+- **Status:** Approved: owner questions Q1–Q5 answered with the suggested answers (section 14)
 - **Author / date:** Claude (specification-agent), 2026-12-18
-- **Approved by / date:** not yet
+- **Approved by / date:** owner, 2026-12-21 ("Do the rest of phase 4", with the five suggested answers as written)
 - **Mobile phase:** 4 (Money), second part. The README plan lists phase 4 as "Money: payments,
   cheques, costs, cash, reports"; the Money tab spec (`money-tab.md`, owner's Q1) left costs and
   reports for this spec.
@@ -421,7 +421,7 @@ probably `expo-image-manipulator`; Q3 (Excel on the phone) would add `expo-file-
 **Known issues touched:** M1 (hand-copied types) grows; M5 applies again (the screens need the new
 routes deployed); M7 (no offline) stays.
 
-**Open questions for the owner (each with the suggested answer):**
+**Owner questions (answered 2026-12-21: the suggested answer for each):**
 
 - **Q1 Photos of supplier bills.** The plan's "Add a cost" includes a photo. It needs a camera
   package and a new upload route, and the same upload serves challans, POs and VDS certificates.

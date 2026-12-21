@@ -13,12 +13,14 @@ import { colors, radius, space, text } from "@/theme";
 import { Button, Empty, ErrorView, IconButton, Loading, StatTile } from "@/ui";
 import { Badge, Chip, ChipRow, Fab, type Tone } from "@/ui/forms";
 import { CHEQUE_STATUS, MOVE_LABEL, PAYMENT_METHOD_LABEL, PAYMENT_TYPE_LABEL, chequeStatusLine, localISO, overdueDays, shortDate } from "./money-logic";
+import { Costs } from "../costs/CostsList";
 import { type MoneyView, useBillsDue, useCheques, useIsAdmin, useMoneySummary, useMoneyView, usePayments } from "./use-money";
 
-const VIEWS: { key: MoneyView; label: string }[] = [
+const VIEWS: { key: MoneyView; label: string; admin?: boolean }[] = [
   { key: "payments", label: "Payments" },
   { key: "cheques", label: "Cheques" },
   { key: "bills", label: "Bills due" },
+  { key: "costs", label: "Costs", admin: true },
 ];
 const TYPES: { key: "" | PaymentType; label: string }[] = [
   { key: "", label: "Everything" },
@@ -43,13 +45,15 @@ export function MoneyScreen() {
   const router = useRouter();
   const isAdmin = useIsAdmin();
   const params = useLocalSearchParams<{ view?: string; tab?: string; highlight?: string }>();
-  const { view, setView } = useMoneyView();
+  const { view: kept, setView } = useMoneyView();
+  // Costs is for admins; a user who is no longer an admin goes back to Payments.
+  const view: MoneyView = kept === "costs" && !isAdmin ? "payments" : kept;
   const summary = useMoneySummary();
 
   // A link (Today, search, the bell) can open a list and a cheque; it sets the kept choice once.
   useEffect(() => {
     const store = useMoneyView.getState();
-    if (params.view === "payments" || params.view === "cheques" || params.view === "bills") store.setView(params.view);
+    if (params.view === "payments" || params.view === "cheques" || params.view === "bills" || params.view === "costs") store.setView(params.view);
     if (params.tab && TAB_KEYS.includes(params.tab)) store.setChequeTab(params.tab as ChequeTab);
   }, [params.view, params.tab]);
 
@@ -62,6 +66,7 @@ export function MoneyScreen() {
           <Text style={[text.title, { fontSize: 24 }]}>{t("Money")}</Text>
           {month ? <Text style={text.sub}>{t(month)}</Text> : null}
         </View>
+        {isAdmin && view === "costs" ? <Button small kind="outline" icon="people-outline" label={t("Suppliers")} onPress={() => router.push("/suppliers")} /> : null}
         {isAdmin ? <IconButton icon="business-outline" label={t("Cash and bank")} onPress={() => router.push("/cash")} /> : null}
       </View>
       {summary.isError ? (
@@ -85,7 +90,7 @@ export function MoneyScreen() {
         </>
       ) : null}
       <ChipRow>
-        {VIEWS.map((v) => (
+        {VIEWS.filter((v) => !v.admin || isAdmin).map((v) => (
           <Chip key={v.key} label={t(v.label)} on={view === v.key} onPress={() => setView(v.key)} />
         ))}
       </ChipRow>
@@ -94,8 +99,20 @@ export function MoneyScreen() {
 
   return (
     <SafeAreaView style={s.screen} edges={["top"]}>
-      {view === "payments" ? <Payments head={head} onRefresh={() => void summary.refetch()} /> : view === "cheques" ? <Cheques head={head} highlight={params.highlight} onRefresh={() => void summary.refetch()} /> : <Bills head={head} onRefresh={() => void summary.refetch()} />}
-      <Fab icon="cash-outline" label={t("Got paid")} onPress={() => router.push("/payments/new")} />
+      {view === "payments" ? (
+        <Payments head={head} onRefresh={() => void summary.refetch()} />
+      ) : view === "cheques" ? (
+        <Cheques head={head} highlight={params.highlight} onRefresh={() => void summary.refetch()} />
+      ) : view === "costs" ? (
+        <Costs head={head} onRefresh={() => void summary.refetch()} />
+      ) : (
+        <Bills head={head} onRefresh={() => void summary.refetch()} />
+      )}
+      {view === "costs" ? (
+        <Fab icon="receipt-outline" label={t("Add a cost")} onPress={() => router.push("/expenses/new")} />
+      ) : (
+        <Fab icon="cash-outline" label={t("Got paid")} onPress={() => router.push("/payments/new")} />
+      )}
     </SafeAreaView>
   );
 }

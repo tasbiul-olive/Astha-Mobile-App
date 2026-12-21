@@ -48,6 +48,7 @@ test("web addresses open the right phone screen", () => {
   expect(routeFor("/work-orders/w1", false)).toEqual({ pathname: "/jobs/[id]", params: { id: "w1" } });
   expect(routeFor("/accounts", true)).toEqual({ pathname: "/cash" });
   expect(routeFor("/accounts", false)).toBeNull();
-  expect(routeFor("/expenses/e1", true)).toBeNull();
+  // Expenses open on the phone for admins since costs and reports (costs-reports.test.ts).
+  expect(routeFor("/expenses/e1", false)).toBeNull();
   expect(routeFor("/bills/b1", true)).toBeNull();
 });
