@@ -402,3 +402,139 @@ export type CashBook = {
   forecast: { label: string; moneyIn: number; moneyOut: number; balanceAfter: number }[];
   inHand: { cheques: number; count: number };
 };
+
+// ── Costs, suppliers and reports (admins only; spec costs-and-reports.md, web routes phase 4b) ──
+
+export type CostsSummary = {
+  monthStartISO: string;
+  year: number;
+  thisMonth: number;
+  thisYear: number;
+  owedToSuppliers: number;
+  suppliersOwing: number;
+};
+
+export type ExpenseRow = {
+  id: string;
+  dateISO: string;
+  category: string;
+  description: string | null;
+  reference: string | null;
+  amount: number;
+  unpaid: number;
+  supplier: { id: string; name: string } | null;
+  workOrder: { id: string; title: string } | null;
+};
+
+export type ExpenseList = { items: ExpenseRow[]; nextBefore: string | null };
+
+export type ExpenseDetail = ExpenseRow & {
+  paid: number;
+  notes: string | null;
+  createdBy: string | null;
+  /** Payments made for this bill only; payments to the supplier not for one bill are on the supplier's ledger. */
+  payments: { id: string; dateISO: string; method: PaymentMethod; reference: string | null; amount: number }[];
+};
+
+export type ExpenseDraft = {
+  dateISO: string;
+  supplierId: string;
+  workOrderId: string;
+  category: string;
+  description: string;
+  reference: string;
+  amount: string;
+  notes: string;
+};
+
+/** The website's ExpenseInput (no id): a new cost, maybe paid on the spot. */
+export type ExpenseInput = ExpenseDraft & { paidNow: boolean; paidMethod: PaymentMethod; paidReference: string; paidAccountId: string };
+
+export type ExpenseOptions = {
+  suppliers: { id: string; label: string; category: string | null }[];
+  workOrders: { id: string; label: string }[];
+  categories: string[];
+  accounts: { id: string; name: string }[];
+  draft: ExpenseDraft;
+};
+
+export type PayBill = { id: string; label: string; unpaid: number; dateISO: string; reference: string | null; description: string | null; category: string };
+
+export type PayDraft = {
+  supplierId: string;
+  expenseId: string;
+  amount: string;
+  dateISO: string;
+  method: PaymentMethod;
+  reference: string;
+  accountId: string;
+  notes: string;
+};
+
+export type PayOptions = {
+  suppliers: { id: string; name: string; due: number; bills: PayBill[] }[];
+  /** Paying an expense that has no supplier. */
+  standalone: PayBill | null;
+  accounts: { id: string; name: string }[];
+  draft: PayDraft;
+};
+
+export type SupplierRow = { id: string; name: string; category: string | null; phone: string | null; due: number; lastBillISO: string | null };
+export type SupplierList = { totalDue: number; owing: number; items: SupplierRow[] };
+
+export type LedgerRow = {
+  kind: "bill" | "payment";
+  dateISO: string;
+  amount: number;
+  /** Owed after this line. */
+  balance: number;
+  expenseId: string | null;
+  category: string | null;
+  description: string | null;
+  reference: string | null;
+  jobTitle: string | null;
+  method: PaymentMethod | null;
+  paymentReference: string | null;
+  forBill: { reference: string | null; description: string | null } | null;
+  notes: string | null;
+};
+
+export type SupplierDetail = {
+  supplier: { id: string; name: string; contactName: string | null; phone: string | null; email: string | null; address: string | null; category: string | null; notes: string | null; isArchived: boolean };
+  figures: { opening: number; billed: number; paid: number; due: number };
+  unpaidBills: { id: string; dateISO: string; reference: string | null; category: string; description: string | null; unpaid: number }[];
+  ledger: LedgerRow[];
+};
+
+export type ReportMonth = { monthISO: string; sales: number; collected: number; expenses: number; profit: number };
+export type ReportJob = {
+  id: string;
+  number: string;
+  poNumber: string;
+  client: string;
+  title: string;
+  stage: string;
+  stageLabel: string;
+  orderValue: number;
+  billed: number;
+  cost: number;
+  profit: number;
+  margin: number | null;
+  basis: "billed" | "order";
+  planned: number | null;
+  overPlan: number | null;
+};
+export type LossReason = { reason: string; label: string; count: number; value: number };
+export type CompetitorRate = { quotationId: string; number: string; client: string; item: string; dateISO: string; competitorName: string | null; competitorRate: number; yourRate: number | null };
+export type TaxMonth = { monthISO: string; vatBilled: number; vatDeducted: number; aitDeducted: number; retentionHeld: number; vdsPayments: number };
+
+export type YearReport = {
+  years: number[];
+  year: number;
+  fiscal: boolean;
+  label: string;
+  overview: { totals: { sales: number; collected: number; expenses: number; profit: number; quotesSent: number }; months: ReportMonth[] };
+  jobs: { count: number; profit: number; lowMargin: number; noCost: number; items: ReportJob[] };
+  winLoss: { won: number; decided: number; winRate: number | null; lostCount: number; lostValue: number; lossReasons: LossReason[]; competitors: CompetitorRate[] };
+  tax: { totals: Omit<TaxMonth, "monthISO">; months: TaxMonth[] };
+};

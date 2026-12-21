@@ -1,14 +1,17 @@
+import { useRouter } from "expo-router";
 import { ScrollView, StyleSheet, Text, View } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
 import { useAuth } from "@/auth/store";
 import { useLangStore, useT, type Lang } from "@/i18n";
 import { colors, space, text } from "@/theme";
-import { Button, Card } from "@/ui";
+import { Button, Card, Row } from "@/ui";
 
 export function MoreScreen() {
   const t = useT();
   const { user, logout } = useAuth();
   const { lang, setLang } = useLangStore();
+  const router = useRouter();
+  const isAdmin = user?.role === "ADMIN";
   const initials = (user?.name ?? "?")
     .split(/\s+/)
     .slice(0, 2)
@@ -30,6 +33,12 @@ export function MoreScreen() {
             </Text>
           </View>
         </Card>
+        {isAdmin ? (
+          <Card>
+            <Row title={t("Reports")} sub={t("Sales, costs, profit, win and loss, VAT and AIT")} onPress={() => router.push("/reports")} />
+            <Row title={t("Suppliers")} sub={t("Who you owe, and their bills")} onPress={() => router.push("/suppliers")} last />
+          </Card>
+        ) : null}
         <Text style={text.label}>{t("Language")}</Text>
         <View style={s.segment} accessibilityRole="radiogroup">
           {(["en", "bn"] as Lang[]).map((l) => (

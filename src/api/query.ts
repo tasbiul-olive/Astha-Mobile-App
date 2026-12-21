@@ -33,6 +33,14 @@ export const qk = {
   cheques: (tab: string, highlight?: string) => ["money", "cheques", tab, highlight ?? ""] as const,
   chequeOptions: ["money", "cheque-options"] as const,
   accounts: ["money", "accounts"] as const,
+  costs: ["costs", "summary"] as const,
+  expenses: (kind: string, unpaid: boolean, q: string) => ["costs", "expenses", kind, unpaid ? "1" : "", q] as const,
+  expense: (id: string) => ["costs", "expense", id] as const,
+  expenseOptions: (key: string) => ["costs", "expense-options", key] as const,
+  payOptions: (key: string) => ["costs", "pay-options", key] as const,
+  suppliers: (q: string) => ["costs", "suppliers", q] as const,
+  supplier: (id: string) => ["costs", "supplier", id] as const,
+  report: (year: number | undefined, fiscal: boolean) => ["reports", year ?? 0, fiscal ? "fy" : "cal"] as const,
 };
 
 /** After any change to quotations, jobs or bills: these lists and Today may have changed. */
@@ -51,4 +59,18 @@ export const refreshMoney = () =>
     queryClient.invalidateQueries({ queryKey: ["jobs"] }),
     queryClient.invalidateQueries({ queryKey: ["today"] }),
     queryClient.invalidateQueries({ queryKey: ["me"] }),
+  ]);
+
+/**
+ * After a cost, a supplier payment or a new supplier: costs, suppliers and reports, and also the
+ * money tiles and cash outlook (they count supplier dues), the jobs' costs and Today's
+ * "Supplier bills to pay".
+ */
+export const refreshCosts = () =>
+  Promise.all([
+    queryClient.invalidateQueries({ queryKey: ["costs"] }),
+    queryClient.invalidateQueries({ queryKey: ["reports"] }),
+    queryClient.invalidateQueries({ queryKey: ["money"] }),
+    queryClient.invalidateQueries({ queryKey: ["jobs"] }),
+    queryClient.invalidateQueries({ queryKey: ["today"] }),
   ]);

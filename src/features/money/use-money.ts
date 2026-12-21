@@ -5,7 +5,8 @@ import { qk } from "@/api/query";
 import type { ChequeTab } from "@/api/types";
 import { useAuth } from "@/auth/store";
 
-export type MoneyView = "payments" | "cheques" | "bills";
+/** "costs" is for admins only. */
+export type MoneyView = "payments" | "cheques" | "bills" | "costs";
 
 /** The list the Money tab shows, kept while the app is open. */
 export const useMoneyView = create<{ view: MoneyView; setView: (v: MoneyView) => void; chequeTab: ChequeTab; setChequeTab: (t: ChequeTab) => void }>()((set) => ({
