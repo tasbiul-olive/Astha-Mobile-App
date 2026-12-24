@@ -2,9 +2,11 @@
 
 - **File:** `docs/specifications/release-push-offline.md` (review:
   `docs/reviews/release-push-offline-spec-review.md`, branch: `release-push-offline`)
-- **Status:** In review: owner questions Q1–Q5 open (section 14); review findings 1–6 fixed
+- **Status:** In review: owner answered Q1–Q5 on 2026-12-24 (the suggested answer for each,
+  section 14); review findings 1–6 fixed; waiting for the owner's approval of this spec and its
+  task breakdown
 - **Author / date:** Claude (specification-agent), 2026-12-23
-- **Approved by / date:** not yet
+- **Approved by / date:** not yet (scope answers: owner, 2026-12-24, "Go with all five")
 - **Mobile phase:** 5. The README plan lists phase 5 as "Store release (EAS Build), push alerts,
   offline outbox"; `docs/progress/development-status.md` lists it as not started.
 - **Original request:** "Write the phase 5 spec" (owner, 2026-12-23). The plan doc says: "Push. When
@@ -50,7 +52,7 @@ Who uses it: everyone. Staff get the alerts the website already makes for them (
 deliveries, approval answers); admins get theirs. The outbox forms keep their roles: costs and
 supplier payments stay admin only.
 
-**Not in this version** (Q5, suggested): fingerprint lock, Google sign-in, the iPhone App Store
+**Not in this version** (owner's answers Q3–Q5): fingerprint lock, Google sign-in, the iPhone App Store
 release (Q3), photos and notes (a later "Notes and photos" spec), changing or deleting records
 offline, cheque status moves offline, and alerts sent while the app is closed for anything other
 than bell notices.
@@ -120,7 +122,7 @@ Push alerts:
   count and list refresh.
 - **FR-13** Android puts the alerts in one notification channel, "Alerts" (Bangla name when the
   app is in Bangla), so the user can change its sound in the phone's settings.
-- **FR-14** If Q2 is answered yes: when a quotation is marked Won, the website makes a new bell
+- **FR-14** (Q2) When a quotation is marked Won, the website makes a new bell
   notice "Quotation won" for every admin except the person who marked it (number, client, total,
   who), opening the work order. It shows on the website's bell too.
 - **FR-15** The bell list shows each notice's title through `t()`, so it is in Bangla when the app
@@ -266,7 +268,7 @@ Existing calls reused (no change): `GET notifications`, `POST notifications/read
 
 | # | Call | Change | Web file |
 | --- | --- | --- | --- |
-| 1 | `PATCH devices/current` `{ pushToken, language? }` | **exists, web-repo change needed**: also takes `language` (`en` or `bn`, default `en`), saved on the device; checks the token looks like an Expo push token (`ExponentPushToken[…]`) when Q1 is Expo; answers `{ ok: true }` | `src/app/api/m/v1/devices/current/route.ts` |
+| 1 | `PATCH devices/current` `{ pushToken, language? }` | **exists, web-repo change needed**: also takes `language` (`en` or `bn`, default `en`), saved on the device; checks the token looks like an Expo push token (`ExponentPushToken[…]`, Q1); answers `{ ok: true }` | `src/app/api/m/v1/devices/current/route.ts` |
 | 2 | Push sender | **new, web-repo change needed**: `src/lib/push.ts` `sendPush(notices)`: finds each user's devices with `pushToken`, not revoked, refresh not expired; builds title through the website's own `makeT(device.language)`; sends in groups of 100 to Expo's push API (`https://exp.host/--/api/v2/push/send`) with plain `fetch` and a 10 s timeout, with `EXPO_ACCESS_TOKEN` when set; a ticket error `DeviceNotRegistered` clears that device's token; never throws | new file |
 | 3 | `notify.ts` | **web-repo change needed**: `create()` uses `createManyAndReturn` (Postgres, Prisma 6) with `skipDuplicates`, so only rows really made are pushed; then calls `sendPush` inside Next's `after()` so the save answers first | `src/lib/notify.ts` |
 | 4 | "Quotation won" notice (Q2) | **web-repo change needed**: in the quotation status action, when the status becomes WON, `notifyAdmins({ kind: "won", title: "Quotation won", body: "<no> · <client> · ৳<total> · <who>", href: "/work-orders/<id>" }, session.userId)` | `src/app/(app)/quotations/actions.ts` |
@@ -302,7 +304,7 @@ The phone has no database. Web side, one migration:
 
 - `MobileDevice.language String @default("en")`: the language alerts are written in for that
   phone.
-- The comment on `MobileDevice.pushToken` changes to "Expo push token" if Q1 is Expo (no data
+- The comment on `MobileDevice.pushToken` changes to "Expo push token" (Q1; no data
   change; no phone has sent a token yet).
 
 ## 9. Validation rules
@@ -439,7 +441,7 @@ skill `mobile-api-change`.
 5. **Store declarations** the owner fills in and confirms: Play's Data safety form, content rating,
    target audience, the privacy policy address (section 7 #5), and "App access" (a test login for
    Google's reviewers: a separate test user on the live site, never a real person's login).
-6. **Vercel setting:** `EXPO_ACCESS_TOKEN` if Q1 is Expo and the owner turns on Expo's "enhanced
+6. **Vercel setting:** `EXPO_ACCESS_TOKEN` if the owner turns on Expo's "enhanced
    push security" (suggested).
 
 **Owner facts needed (not scope choices):** the live website address for builds (known issue M8),
@@ -450,26 +452,27 @@ organisation, and whether the logo in `public/brand` may be used as the app icon
 M7 (no offline) is mostly closed; M8 (default address) is closed by the build profiles; M3 (no CI)
 stays, so `npm run check` runs by hand before each build.
 
-**Owner questions (scope):**
+**Owner questions (scope), answered 2026-12-24 ("Go with all five"): the suggested answer for
+each.**
 
 - **Q1 How alerts are sent.** The plan says Firebase directly. Firebase directly would need the
   `firebase-admin` package and a Google service account secret on Vercel, and on iPhone a
   separate Apple setup in the app. Expo's push service takes one kind of token for Android and
   iPhone, is free, and needs no new web package; Firebase is still used underneath for Android.
-  *Suggested:* Expo's push service.
-- **Q2 Which alerts.** *Suggested:* every bell notice the user already gets (payment recorded,
+  *Answer:* Expo's push service.
+- **Q2 Which alerts.** *Answer:* every bell notice the user already gets (payment recorded,
   cheque bounced, cheque ready to deposit, approval waiting and answered, follow-up due, delivery
   due or late, bill overdue), plus a new "Quotation won" notice for admins, which the plan lists
   and the website doesn't make yet (FR-14). One on/off switch per phone; a choice per kind of alert
   can come later.
-- **Q3 Which store and who first.** *Suggested:* Android only on Google Play for now, admins first
+- **Q3 Which store and who first.** *Answer:* Android only on Google Play for now, admins first
   on a testing track for two weeks, then everyone (the plan's own suggestion). iPhone from the same
   code later, once the Apple account exists.
 - **Q4 What saves offline.** The plan names notes, payments and cheques. Notes have no phone screen
-  or mobile route yet. *Suggested:* payments, cheques, costs and supplier payments (all four already
+  or mobile route yet. *Answer:* payments, cheques, costs and supplier payments (all four already
   use request keys); notes join when the "Notes and photos" spec is built. Everything else reads
   from the saved data offline but needs the network to change.
-- **Q5 Fingerprint lock and Google sign-in.** The plan lists both as extras. *Suggested:* leave
+- **Q5 Fingerprint lock and Google sign-in.** The plan lists both as extras. *Answer:* leave
   both for a later spec, so this phase stays about getting the app onto phones; fingerprint lock
   first after this, since it also protects the data saved on the phone.
 

@@ -62,9 +62,24 @@ answers Google's data questions.
 - **Q4 What saves offline:** suggested payments, cheques, costs and supplier payments; notes later.
 - **Q5 Fingerprint lock and Google sign-in:** suggested later, fingerprint first.
 
-## Verdict
+## Re-check (2026-12-24)
+
+The owner answered "Go with all five" (2026-12-24): the suggested answer for Q1–Q5. The spec now
+records each answer in section 14 and drops the "if Q1 / if Q2" conditions in FR-14, section 7
+(#1, #4), section 8 and section 14. Checked again: every FR still has an AC; FR-14 ("Quotation
+won") is now in scope and covered by AC-10; Q4 leaves notes out, which matches the routes that
+exist; Q3 keeps the iPhone release out, so the Apple account is not needed for this phase. No new
+findings.
+
+## Verdict (2026-12-23, kept for the record)
 
 **Changes needed**: no findings left in the spec; the owner's answers to Q1–Q5 decide the scope,
 and the accounts in section 14 have to exist before the first build. Once they answer and the spec
 is updated, this review is checked again, and the owner's approval is still needed before the task
 breakdown.
+
+## Verdict (re-check, 2026-12-24)
+
+**Approve**: no findings and no open scope questions. The owner's approval of the spec and of the
+task breakdown (`docs/task-breakdown/release-push-offline-tasks.md`) is still needed before any
+building, as `CLAUDE.md` says.
