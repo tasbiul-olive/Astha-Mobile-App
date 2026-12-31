@@ -2,11 +2,14 @@
 
 - **File:** `docs/specifications/release-push-offline.md` (review:
   `docs/reviews/release-push-offline-spec-review.md`, branch: `release-push-offline`)
-- **Status:** In review: owner answered Q1–Q5 on 2026-12-24 (the suggested answer for each,
-  section 14); review findings 1–6 fixed; waiting for the owner's approval of this spec and its
-  task breakdown
+- **Status:** Changed after approval (2026-12-31, while building): FR-14 (the website already
+  makes a "Quotation won" notice, for everyone but the person who marked it, so no new notice was
+  added and alerts send that one); FR-18 (no pre-check on every server-only button: offline they
+  show the existing "No connection" message, and `Loading` explains offline waits); routes (a
+  refused item opens in its own form's route with `?outboxId=`, so there is no `app/outbox/[id].tsx`).
 - **Author / date:** Claude (specification-agent), 2026-12-23
-- **Approved by / date:** not yet (scope answers: owner, 2026-12-24, "Go with all five")
+- **Approved by / date:** owner, 2026-12-31 ("Start building", for the 22 tasks of the task breakdown;
+  scope answers 2026-12-24, "Go with all five")
 - **Mobile phase:** 5. The README plan lists phase 5 as "Store release (EAS Build), push alerts,
   offline outbox"; `docs/progress/development-status.md` lists it as not started.
 - **Original request:** "Write the phase 5 spec" (owner, 2026-12-23). The plan doc says: "Push. When
@@ -122,9 +125,10 @@ Push alerts:
   count and list refresh.
 - **FR-13** Android puts the alerts in one notification channel, "Alerts" (Bangla name when the
   app is in Bangla), so the user can change its sound in the phone's settings.
-- **FR-14** (Q2) When a quotation is marked Won, the website makes a new bell
-  notice "Quotation won" for every admin except the person who marked it (number, client, total,
-  who), opening the work order. It shows on the website's bell too.
+- **FR-14** (Q2) When a quotation is marked Won, the phones get the "Quotation won" alert. *Changed
+  after approval:* the website already makes this bell notice (`setQuotationStatus`, kind `won`)
+  for every active user except the person who marked it, opening the quotation, so it is sent as
+  it is; nothing new was added.
 - **FR-15** The bell list shows each notice's title through `t()`, so it is in Bangla when the app
   is (the titles are fixed English words that the website's `bn.ts` already has).
 - **FR-16** Logging out stops alerts on that phone (the website already clears the token on
@@ -136,10 +140,11 @@ Offline:
 - **FR-17** The app keeps the last data each screen loaded on the phone (TanStack Query's
   persisted cache), for up to 7 days, and shows it at launch and when there is no network. Logging
   out or logging in as someone else deletes it.
-- **FR-18** When the phone is offline, a thin bar under the header says "Offline: showing what
-  was loaded at {time}". Pull-to-refresh does nothing but keep the bar; buttons that need the
-  server (send, approve, status moves, quotation and bill saves) say "Needs the network" instead of
-  failing.
+- **FR-18** When the phone is offline, a thin bar at the top of the screen says "Offline: showing
+  what was loaded at {time}". *Changed after approval:* buttons that need the server (send,
+  approve, status moves, quotation and bill saves) show the existing "No connection" message when
+  pressed offline, rather than a check on each button; a screen with nothing saved says "This
+  hasn't been loaded on this phone yet" instead of spinning.
 - **FR-19** Four forms save offline (Q4): Record payment, Add cheque, Add a cost and Pay a supplier.
   When Save fails because there is no network (or the network is known to be off), the app asks
   "No network. Save it to send later?" and, on yes, puts the form, the form's own request key and

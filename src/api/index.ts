@@ -73,7 +73,8 @@ export const endpoints = {
   notifications: (before?: string) => api.get<NoticesPage>("notifications", before ? { before } : undefined),
   markRead: (ids?: string[]) => api.post<{ marked: number }>("notifications/read", ids ? { ids } : {}),
   search: (q: string) => api.get<SearchResult>("search", { q }),
-  setPushToken: (pushToken: string) => api.patch<{ ok: true }>("devices/current", { pushToken }),
+  /** This phone's push token ("" turns alerts off) and the language its alerts are written in. */
+  setDevice: (body: { pushToken: string; language: "en" | "bn" }) => api.patch<{ ok: true }>("devices/current", body),
 
   // Quotations
   quotesByClient: (status: QuoteFilter) => api.get<{ counts: QuoteCounts; clients: ClientQuoteGroup[] }>("quotations/by-client", { status }),

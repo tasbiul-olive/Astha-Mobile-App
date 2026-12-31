@@ -4,6 +4,7 @@ import { create } from "zustand";
 import { endpoints, setSignedOutHandler } from "@/api";
 import { queryClient } from "@/api/query";
 import type { User } from "@/api/types";
+import { persister } from "@/offline/persist";
 import { secureTokenStore } from "./token-store";
 
 type Status = "checking" | "signedOut" | "signedIn";
@@ -52,6 +53,8 @@ export const useAuth = create<AuthState>()((set, get) => ({
 
   markSignedOut() {
     queryClient.clear();
+    // The saved copy on the phone goes at once, not at the next save (src/offline/persist.ts).
+    void persister.removeClient();
     set({ status: "signedOut", user: null });
   },
 }));

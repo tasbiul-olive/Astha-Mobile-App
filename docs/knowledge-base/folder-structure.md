@@ -1,6 +1,6 @@
 # Folder structure (mobile)
 
-Status: 2026-12-21.
+Status: 2026-12-31.
 
 ```
 app/                         screens by URL (Expo Router); thin files that render a feature screen
@@ -11,7 +11,7 @@ app/                         screens by URL (Expo Router); thin files that rende
   jobs/[id]/index|challan|bill
   payments/new|[id], cheques/new, cash (admins)
   expenses/new|pay|[id], suppliers/index|new|[id], reports (admins: costs and reports)
-  search.tsx, notifications.tsx
+  search.tsx, notifications.tsx, outbox.tsx (Waiting to send), alerts-intro.tsx
 src/
   api/        client.ts (fetch, tokens, refresh), index.ts (endpoints, API_URL),
               query.ts (query client, keys qk, refreshSales, refreshMoney, refreshCosts), types.ts (answer shapes)
@@ -20,10 +20,15 @@ src/
               send, jobs, money, costs, reports, more, placeholder; screens, hooks (use-*.ts), pure helpers
   i18n/       index.ts (useT, language store), translate.ts, bn.web.ts (copied), bn.mobile.ts
   lib/        contact, costing (copied), dates, money, open-href, open-web
+  offline/    online.ts (network state), persist.ts (saved data), outbox*.ts (saved-offline items),
+              sender.ts, save-later.ts, offline-form.ts, offline-options.ts (forms offline)
+  push/       register.ts (token, switch), PushListener.tsx (taps), AlertsIntroScreen.tsx, push-logic.ts
   theme/      colours, spacing, type
   ui/         index.tsx (shared pieces), forms.tsx (fields, chips, sheets, bars)
 __tests__/    jest tests for pure code
 scripts/      sync-bn.mjs
+assets/       icon, adaptive icon, splash and alert icon (from the website's logo)
+app.config.ts, eas.json   build settings (release.md)
 docs/         knowledge-base, decisions, progress, templates, specifications, reviews,
               task-breakdown, implementation
 .claude/      skills/<name>/SKILL.md and agents/<name>.md (AI-DLC); CLAUDE.md at the root

@@ -6,7 +6,7 @@ import type { JobFilter, JobListItem } from "@/api/types";
 import { useT } from "@/i18n";
 import { formatBdt } from "@/lib/money";
 import { colors, radius, space, text } from "@/theme";
-import { Empty, ErrorView, IconButton, Loading } from "@/ui";
+import { Empty, ErrorView, IconButton, Loading, OfflineBar } from "@/ui";
 import { Badge, Chip, ChipRow } from "@/ui/forms";
 import { deadlineBadge, useJobs } from "./use-jobs";
 
@@ -28,6 +28,7 @@ export function JobsScreen() {
 
   return (
     <SafeAreaView style={s.screen} edges={["top"]}>
+      <OfflineBar />
       <View style={s.header}>
         <View style={{ flex: 1 }}>
           <Text style={[text.title, { fontSize: 24 }]}>{t("Jobs")}</Text>

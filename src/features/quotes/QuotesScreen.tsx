@@ -7,7 +7,7 @@ import type { ClientQuoteGroup, QuoteFilter } from "@/api/types";
 import { useT } from "@/i18n";
 import { formatBdtShort } from "@/lib/money";
 import { colors, space, text } from "@/theme";
-import { Button, Empty, ErrorView, IconButton, Loading } from "@/ui";
+import { Button, Empty, ErrorView, IconButton, Loading, OfflineBar } from "@/ui";
 import { Badge, Chip, ChipRow, Fab } from "@/ui/forms";
 import { QuoteCard } from "./QuoteCard";
 import { FILTERS } from "./status";
@@ -24,6 +24,7 @@ export function QuotesScreen() {
 
   return (
     <SafeAreaView style={s.screen} edges={["top"]}>
+      <OfflineBar />
       <View style={s.header}>
         <View style={{ flex: 1 }}>
           <Text style={[text.title, { fontSize: 24 }]}>{t("Quotations")}</Text>

@@ -1,4 +1,4 @@
-import { useMutation, useQuery } from "@tanstack/react-query";
+import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { Stack, useLocalSearchParams, useRouter } from "expo-router";
 import { useState } from "react";
 import { Alert, ScrollView, StyleSheet, Text, View } from "react-native";
@@ -9,9 +9,12 @@ import type { PayDraft, PaymentMethod, PayOptions } from "@/api/types";
 import { useT } from "@/i18n";
 import { formatBdt } from "@/lib/money";
 import { colors, radius, space, text } from "@/theme";
-import { Button, ErrorView, Loading } from "@/ui";
+import { useOfflineOptions } from "@/offline/offline-form";
+import { GENERAL, payFromGeneral } from "@/offline/offline-options";
+import { doneWithSaved, isOfflineError, knownOffline, offerSaveLater, savedItem } from "@/offline/save-later";
+import { Button, Empty, ErrorView, Loading, OfflineBar } from "@/ui";
 import { BottomBar, Chip, ChipRow, Field, FieldRow, PickerField } from "@/ui/forms";
-import { PAYMENT_METHOD_LABEL, newRequestKey } from "../money/money-logic";
+import { PAYMENT_METHOD_LABEL, newRequestKey, parseAmount } from "../money/money-logic";
 import { PickSheet } from "../money/PickSheet";
 import { billLabel, isDirty, paidInAdvance, payProblem } from "./costs-logic";
 import { useDiscardGuard } from "./use-costs";
@@ -21,29 +24,40 @@ const METHODS: PaymentMethod[] = ["BANK_TRANSFER", "CHEQUE", "CASH", "MOBILE_BAN
 /** Pay a supplier: for one bill or towards their oldest bills, or pay an expense that has no supplier. */
 export function PaySupplierScreen() {
   const t = useT();
-  const params = useLocalSearchParams<{ supplierId?: string; expenseId?: string }>();
+  const client = useQueryClient();
+  const params = useLocalSearchParams<{ supplierId?: string; expenseId?: string; outboxId?: string }>();
   const p = { supplierId: params.supplierId || undefined, expenseId: params.expenseId || undefined };
   const key = JSON.stringify(p);
-  const options = useQuery({ queryKey: qk.payOptions(key), queryFn: () => endpoints.payOptions(p), staleTime: 0, gcTime: 0 });
+  // Always reloaded online; the last copy stays on the phone for offline use.
+  const options = useQuery({ queryKey: qk.payOptions(key), queryFn: () => endpoints.payOptions(p), staleTime: 0 });
+  const offline = useOfflineOptions(options, (today) => {
+    const general = client.getQueryData<PayOptions>(qk.payOptions(GENERAL));
+    return general ? payFromGeneral(general, p, today) : null;
+  });
   return (
     <View style={s.screen}>
       <Stack.Screen options={{ title: t("Pay a supplier") }} />
-      {options.isPending ? (
+      <OfflineBar />
+      {offline.state === "ready" ? (
+        <Form key={key} o={offline.options} outboxId={params.outboxId || undefined} />
+      ) : offline.state === "none" ? (
+        <Empty message={t("Open this once with the network first.")} />
+      ) : options.isPending ? (
         <Loading />
-      ) : options.isError ? (
-        <ErrorView error={options.error} onRetry={() => void options.refetch()} retryLabel={t("Try again")} />
       ) : (
-        <Form key={key} o={options.data} />
+        <ErrorView error={options.error} onRetry={() => void options.refetch()} retryLabel={t("Try again")} />
       )}
     </View>
   );
 }
 
-function Form({ o }: { o: PayOptions }) {
+function Form({ o, outboxId }: { o: PayOptions; outboxId?: string }) {
   const t = useT();
   const router = useRouter();
-  const [d, setD] = useState<PayDraft>(o.draft);
-  const [requestKey] = useState(newRequestKey);
+  // Opened from Waiting to send: the saved form and its key.
+  const [saved] = useState(() => savedItem(outboxId, "supplierPayment"));
+  const [d, setD] = useState<PayDraft>((saved?.body as PayDraft | undefined) ?? o.draft);
+  const [requestKey] = useState(() => saved?.requestKey ?? newRequestKey());
   const [picker, setPicker] = useState<"supplier" | "bill" | "account" | null>(null);
   const set = (patch: Partial<PayDraft>) => setD((x) => ({ ...x, ...patch }));
   const { allowLeave } = useDiscardGuard(isDirty(o.draft, d));
@@ -65,25 +79,44 @@ function Form({ o }: { o: PayOptions }) {
     set({ expenseId: id, amount: b ? String(b.unpaid) : supplier && supplier.due > 0 ? String(supplier.due) : d.amount });
   };
 
+  const body = (): PayDraft => (standalone ? { ...d, supplierId: "", expenseId: standalone.id } : d);
+  const later = () =>
+    offerSaveLater({
+      t,
+      kind: "supplierPayment",
+      body: body(),
+      requestKey,
+      label: supplier?.name ?? (standalone ? billLabel(standalone, t) : t("Supplier payment")),
+      amount: parseAmount(d.amount || "0") || 0,
+      outboxId: saved?.id,
+      onSaved: () => {
+        allowLeave();
+        router.back();
+      },
+    });
+
   const save = useMutation({
-    mutationFn: () => endpoints.paySupplier(standalone ? { ...d, supplierId: "", expenseId: standalone.id } : d, requestKey),
+    mutationFn: () => endpoints.paySupplier(body(), requestKey),
     onSuccess: async () => {
+      doneWithSaved(saved?.id);
       await refreshCosts();
       allowLeave();
       Alert.alert(t("Payment saved"), undefined, [{ text: t("Done"), onPress: () => router.back() }]);
     },
-    onError: (e) => Alert.alert(t("Not saved"), errorMessage(e)),
+    onError: (e) => (isOfflineError(e) ? later() : Alert.alert(t("Not saved"), errorMessage(e))),
   });
 
   const onSave = () => {
     const problem = payProblem(d, !!standalone);
     if (problem) return Alert.alert(t("Check the form"), t(problem));
+    if (knownOffline()) return later();
     save.mutate();
   };
 
   return (
     <>
       <ScrollView contentContainerStyle={s.body} keyboardShouldPersistTaps="handled">
+        {saved?.error ? <Text style={[text.sub, { color: colors.danger }]}>{t("Couldn't send: {msg}", { msg: saved.error })}</Text> : null}
         {standalone ? (
           <View style={s.box}>
             <Text style={text.label}>{t("Paying this expense")}</Text>

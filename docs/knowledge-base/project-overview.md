@@ -91,7 +91,7 @@ Counts: 17 route files, 14 screens, 46 source files, 4 test files (13 tests).
 - Depends on the web API being deployed with the same version; no API version negotiation beyond `v1`.
 - Copies kept in step by hand: `bn.web.ts` and `costing.ts` (`npm run sync:bn`), `src/api/types.ts`.
 - Built, not merged: Money tab (phase 4) and costs and reports (phase 4b, admins).
-- Not yet: store release, push notifications, fingerprint lock, Google login, offline outbox (phase 5), bill photos.
+- Phase 5 built on branch `release-push-offline` (not merged, never run on a phone): push alerts, saved data and an outbox for offline payments, cheques, costs and supplier payments, EAS build profiles and the icon. Not yet: the store release itself (needs the owner's accounts), fingerprint lock, Google login, bill photos.
 - Never run on a device from this repo's automation: verification so far is unit tests and type
   checks only.
 

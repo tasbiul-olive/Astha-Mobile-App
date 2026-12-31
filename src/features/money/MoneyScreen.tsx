@@ -10,11 +10,11 @@ import type { BillDue, ChequeRow, ChequeStatus, ChequeTab, PaymentRow, PaymentTy
 import { useT } from "@/i18n";
 import { formatBdt } from "@/lib/money";
 import { colors, radius, space, text } from "@/theme";
-import { Button, Empty, ErrorView, IconButton, Loading, StatTile } from "@/ui";
+import { Button, Empty, ErrorView, IconButton, Loading, OfflineBar, StatTile } from "@/ui";
 import { Badge, Chip, ChipRow, Fab, type Tone } from "@/ui/forms";
 import { CHEQUE_STATUS, MOVE_LABEL, PAYMENT_METHOD_LABEL, PAYMENT_TYPE_LABEL, chequeStatusLine, localISO, overdueDays, shortDate } from "./money-logic";
 import { Costs } from "../costs/CostsList";
-import { type MoneyView, useBillsDue, useCheques, useIsAdmin, useMoneySummary, useMoneyView, usePayments } from "./use-money";
+import { type MoneyView, useBillsDue, useCheques, useIsAdmin, useMoneySummary, useMoneyView, usePayments, usePrefetchFormOptions } from "./use-money";
 
 const VIEWS: { key: MoneyView; label: string; admin?: boolean }[] = [
   { key: "payments", label: "Payments" },
@@ -49,6 +49,7 @@ export function MoneyScreen() {
   // Costs is for admins; a user who is no longer an admin goes back to Payments.
   const view: MoneyView = kept === "costs" && !isAdmin ? "payments" : kept;
   const summary = useMoneySummary();
+  usePrefetchFormOptions(isAdmin);
 
   // A link (Today, search, the bell) can open a list and a cheque; it sets the kept choice once.
   useEffect(() => {
@@ -99,6 +100,7 @@ export function MoneyScreen() {
 
   return (
     <SafeAreaView style={s.screen} edges={["top"]}>
+      <OfflineBar />
       {view === "payments" ? (
         <Payments head={head} onRefresh={() => void summary.refetch()} />
       ) : view === "cheques" ? (

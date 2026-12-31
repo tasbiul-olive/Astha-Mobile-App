@@ -3,18 +3,26 @@
     "name": "Astha",
     "slug": "astha-business-manager",
     "scheme": "astha",
-    "version": "0.1.0",
+    "version": "1.0.0",
     "orientation": "portrait",
     "userInterfaceStyle": "light",
+    "icon": "./assets/icon.png",
     "ios": {
       "bundleIdentifier": "com.astha.businessmanager",
-      "supportsTablet": false
+      "supportsTablet": false,
+      "infoPlist": { "ITSAppUsesNonExemptEncryption": false }
     },
     "android": {
       "package": "com.astha.businessmanager",
-      "edgeToEdgeEnabled": true
+      "edgeToEdgeEnabled": true,
+      "adaptiveIcon": { "foregroundImage": "./assets/adaptive-icon.png", "backgroundColor": "#ffffff" }
     },
-    "plugins": ["expo-router", "expo-secure-store"],
+    "plugins": [
+      "expo-router",
+      "expo-secure-store",
+      ["expo-splash-screen", { "image": "./assets/splash-icon.png", "imageWidth": 180, "backgroundColor": "#17733f" }],
+      ["expo-notifications", { "icon": "./assets/notification-icon.png", "color": "#17733f", "defaultChannel": "alerts" }]
+    ],
     "experiments": { "typedRoutes": true }
   }
 }

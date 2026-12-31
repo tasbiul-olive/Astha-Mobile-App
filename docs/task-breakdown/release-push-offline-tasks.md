@@ -1,8 +1,9 @@
 # Store release, push alerts and offline outbox: task breakdown
 
 From the spec `docs/specifications/release-push-offline.md` (scope answers Q1–Q5: owner,
-2026-12-24, "Go with all five"; review re-check: Approve). **Status: waiting for the owner's
-approval.** No task starts until the owner approves this plan. That approval also covers the
+2026-12-24, "Go with all five"; review re-check: Approve). **Status: approved by the owner on
+2026-12-31 ("Start building"); T-1 to T-22 built on 2026-12-31 (see
+`docs/implementation/release-push-offline.md`).** No task starts until the owner approves this plan. That approval also covers the
 packages named in T-8 and T-15 and the `app.json` changes in T-20 (CLAUDE.md rule 12); opening
 pull requests and any store submission still need their own yes.
 

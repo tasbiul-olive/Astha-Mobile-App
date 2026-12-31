@@ -10,7 +10,9 @@ before changing code; update them in the same pull request.
 | [tech-stack.md](tech-stack.md) | add or upgrade a package, or touch `app.json` |
 | [folder-structure.md](folder-structure.md) | decide where a new file goes |
 | [api-documentation.md](api-documentation.md) | call the web app's mobile API |
-| [authentication.md](authentication.md) | touch login, tokens or the sign-in gate |
+| [authentication.md](authentication.md) | touch login, tokens, the sign-in gate or push alerts |
+| [release.md](release.md) | make a build, change `app.json` or `eas.json`, or release to Google Play |
+| [offline.md](offline.md) | touch saved data, the outbox or a form that saves offline |
 | [known-issues.md](known-issues.md) | plan work |
 | [coding-standards.md](coding-standards.md) | write or review code |
 | [testing-standards.md](testing-standards.md) | add tests or check a phase |

@@ -43,7 +43,7 @@ session check refuses revoked, expired or old-version devices, so the sender's f
 `after()` for route handlers and server actions; every notice title is a fixed English text that
 `bn.ts` already has, including "Quotation won"; the phone bell shows titles without `t()` today
 (FR-15); the phone's notice icons already list `won`; `routeFor` opens `/cheques?highlight=` on
-the phone; no "won" notice exists on the website (FR-14 is new behaviour, so it is Q2); notes have
+the phone; no "won" notice exists on the website (FR-14 is new behaviour, so it is Q2) *(wrong: corrected 2026-12-31, the website already makes a "Quotation won" notice for everyone but the person who marked it; see the spec's FR-14)*; notes have
 no mobile route or phone screen (Q4); `onlyOnce` keeps keys 7 days and can run two copies sent at
 the same moment, so the outbox sends one at a time; the general payment, cheque, cost and pay
 options list every open job, client, supplier and account; the website has no `/privacy` page and

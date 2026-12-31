@@ -2,6 +2,10 @@ import Ionicons from "@expo/vector-icons/Ionicons";
 import type { ComponentProps, ReactNode } from "react";
 import { ActivityIndicator, Pressable, StyleSheet, Text, View, type StyleProp, type ViewStyle } from "react-native";
 import { errorMessage } from "@/api/client";
+import { queryClient } from "@/api/query";
+import { useT } from "@/i18n";
+import { shortTime } from "@/lib/dates";
+import { useOnline } from "@/offline/online";
 import { colors, radius, space, text, touch } from "@/theme";
 
 type IconName = ComponentProps<typeof Ionicons>["name"];
@@ -86,9 +90,27 @@ export function IconButton({ icon, label, onPress, badge }: { icon: IconName; la
 }
 
 export function Loading() {
+  const t = useT();
+  const online = useOnline((x) => x.online);
+  // Offline, a read waits for the network; say why instead of spinning.
+  if (!online) return <Empty message={t("This hasn't been loaded on this phone yet. Connect to the internet to see it.")} />;
   return (
     <View style={s.center}>
       <ActivityIndicator size="large" color={colors.brand} />
+    </View>
+  );
+}
+
+/** "Offline: showing what was loaded at …", at the top of a screen while there is no network. */
+export function OfflineBar() {
+  const t = useT();
+  const online = useOnline((x) => x.online);
+  if (online) return null;
+  const last = Math.max(0, ...queryClient.getQueryCache().getAll().map((q) => q.state.dataUpdatedAt));
+  return (
+    <View style={s.offline} accessibilityRole="alert" accessibilityLiveRegion="polite">
+      <Ionicons name="cloud-offline-outline" size={15} color={colors.muted} />
+      <Text style={[text.sub, { flex: 1 }]}>{last ? t("Offline: showing what was loaded at {time}", { time: shortTime(last) }) : t("Offline")}</Text>
     </View>
   );
 }
@@ -111,6 +133,7 @@ export function ErrorView({ error, onRetry, retryLabel }: { error: unknown; onRe
 }
 
 const s = StyleSheet.create({
+  offline: { flexDirection: "row", alignItems: "center", gap: 6, paddingHorizontal: space.lg, paddingVertical: 6, backgroundColor: colors.canvas, borderBottomWidth: 1, borderBottomColor: colors.line },
   card: { backgroundColor: colors.white, borderWidth: 1, borderColor: colors.line, borderRadius: radius.lg, overflow: "hidden" },
   cardTitle: { paddingHorizontal: 14, paddingTop: 12, paddingBottom: 2 },
   row: { flexDirection: "row", alignItems: "center", gap: 10, paddingHorizontal: 14, paddingVertical: 10, minHeight: touch },

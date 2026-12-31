@@ -1,8 +1,8 @@
 import Ionicons from "@expo/vector-icons/Ionicons";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { Stack, useRouter } from "expo-router";
-import type { ComponentProps } from "react";
-import { FlatList, Pressable, RefreshControl, StyleSheet, Text, View } from "react-native";
+import { type ComponentProps, useState } from "react";
+import { Alert, FlatList, Linking, Pressable, RefreshControl, StyleSheet, Switch, Text, View } from "react-native";
 import { endpoints } from "@/api";
 import { qk } from "@/api/query";
 import type { Notice } from "@/api/types";
@@ -10,7 +10,9 @@ import { useT } from "@/i18n";
 import { timeAgo } from "@/lib/dates";
 import { openHref } from "@/lib/open-href";
 import { colors, space, text } from "@/theme";
-import { Empty, ErrorView, Loading } from "@/ui";
+import { RESULT_MESSAGE } from "@/push/push-logic";
+import { turnOffAlerts, turnOnAlerts, usePushPrefs } from "@/push/register";
+import { Empty, ErrorView, Loading, OfflineBar } from "@/ui";
 
 const ICONS: Record<string, ComponentProps<typeof Ionicons>["name"]> = {
   won: "checkmark",
@@ -52,9 +54,11 @@ export function NotificationsScreen() {
           ),
         }}
       />
-      {notices.isPending ? (
+      <OfflineBar />
+      <AlertsSwitch />
+      {!notices.data && notices.isPending ? (
         <Loading />
-      ) : notices.isError ? (
+      ) : !notices.data ? (
         <ErrorView error={notices.error} onRetry={() => notices.refetch()} retryLabel={t("Try again")} />
       ) : notices.data.items.length === 0 ? (
         <Empty message={t("No notifications yet")} />
@@ -69,7 +73,8 @@ export function NotificationsScreen() {
                 <Ionicons name={ICONS[n.kind] ?? "notifications-outline"} size={18} color={n.kind === "cheque" ? colors.danger : colors.brand} />
               </View>
               <View style={{ flex: 1 }}>
-                <Text style={[text.row, n.read && { fontWeight: "500" }]}>{n.title}</Text>
+                {/* Titles are the website's fixed English words, so they have Bangla. */}
+                <Text style={[text.row, n.read && { fontWeight: "500" }]}>{t(n.title)}</Text>
                 {n.body ? <Text style={[text.sub, { marginTop: 2 }]}>{n.body}</Text> : null}
                 <Text style={[text.sub, { marginTop: 4, fontSize: 11 }]}>{timeAgo(n.createdAt)}</Text>
               </View>
@@ -82,8 +87,42 @@ export function NotificationsScreen() {
   );
 }
 
+/** "Alerts on this phone": on asks the system if needed; off tells the website to stop sending. */
+function AlertsSwitch() {
+  const t = useT();
+  const wanted = usePushPrefs((x) => x.wanted === true);
+  const [busy, setBusy] = useState(false);
+  const change = async (on: boolean) => {
+    setBusy(true);
+    const result = on ? await turnOnAlerts() : await turnOffAlerts();
+    setBusy(false);
+    const message = RESULT_MESSAGE[result];
+    if (!message) return;
+    Alert.alert(
+      t("Alerts"),
+      t(message),
+      result === "denied"
+        ? [
+            { text: t("Not now"), style: "cancel" },
+            { text: t("Open settings"), onPress: () => void Linking.openSettings() },
+          ]
+        : undefined,
+    );
+  };
+  return (
+    <View style={s.switchRow}>
+      <View style={{ flex: 1 }}>
+        <Text style={text.row}>{t("Alerts on this phone")}</Text>
+        <Text style={text.sub}>{t("Payments, cheques, approvals and deadlines, as they happen.")}</Text>
+      </View>
+      <Switch value={wanted} disabled={busy} onValueChange={(v) => void change(v)} trackColor={{ true: colors.brand }} accessibilityLabel={t("Alerts on this phone")} />
+    </View>
+  );
+}
+
 const s = StyleSheet.create({
   screen: { flex: 1, backgroundColor: colors.white },
+  switchRow: { flexDirection: "row", alignItems: "center", gap: space.md, padding: 14, borderBottomWidth: 1, borderBottomColor: colors.line, backgroundColor: colors.canvas },
   markAll: { color: colors.brand, fontSize: 14, fontWeight: "600" },
   item: { flexDirection: "row", gap: space.md, padding: 14, borderBottomWidth: 1, borderBottomColor: colors.lineSoft, alignItems: "flex-start" },
   unread: { backgroundColor: colors.unreadTint },
