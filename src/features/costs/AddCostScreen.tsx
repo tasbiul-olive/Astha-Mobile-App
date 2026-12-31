@@ -1,16 +1,19 @@
-import { useMutation, useQuery } from "@tanstack/react-query";
+import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { Stack, useLocalSearchParams, useRouter } from "expo-router";
 import { useEffect, useState } from "react";
 import { Alert, ScrollView, StyleSheet, Switch, Text, View } from "react-native";
 import { endpoints } from "@/api";
 import { errorMessage } from "@/api/client";
 import { qk, refreshCosts } from "@/api/query";
-import type { ExpenseDraft, ExpenseOptions, PaymentMethod } from "@/api/types";
+import type { ExpenseDraft, ExpenseInput, ExpenseOptions, PaymentMethod } from "@/api/types";
 import { useT } from "@/i18n";
 import { colors, space, text } from "@/theme";
-import { Button, ErrorView, Loading } from "@/ui";
+import { useOfflineOptions } from "@/offline/offline-form";
+import { GENERAL, expenseFromGeneral } from "@/offline/offline-options";
+import { doneWithSaved, isOfflineError, knownOffline, offerSaveLater, savedItem } from "@/offline/save-later";
+import { Button, Empty, ErrorView, Loading, OfflineBar } from "@/ui";
 import { BottomBar, Chip, ChipRow, Field, FieldRow, PickerField } from "@/ui/forms";
-import { PAYMENT_METHOD_LABEL, newRequestKey } from "../money/money-logic";
+import { PAYMENT_METHOD_LABEL, newRequestKey, parseAmount } from "../money/money-logic";
 import { PickSheet } from "../money/PickSheet";
 import { costProblem, isDirty } from "./costs-logic";
 import { useDiscardGuard, useNewSupplier } from "./use-costs";
@@ -20,19 +23,28 @@ const METHODS: PaymentMethod[] = ["BANK_TRANSFER", "CHEQUE", "CASH", "MOBILE_BAN
 /** Add a cost: a supplier's bill or any spending, on a job or as overhead, maybe paid on the spot. */
 export function AddCostScreen() {
   const t = useT();
-  const params = useLocalSearchParams<{ workOrderId?: string; supplierId?: string }>();
+  const client = useQueryClient();
+  const params = useLocalSearchParams<{ workOrderId?: string; supplierId?: string; outboxId?: string }>();
   const p = { workOrderId: params.workOrderId || undefined, supplierId: params.supplierId || undefined };
   const key = JSON.stringify(p);
-  const options = useQuery({ queryKey: qk.expenseOptions(key), queryFn: () => endpoints.expenseOptions(p), staleTime: 0, gcTime: 0 });
+  // Always reloaded online; the last copy stays on the phone for offline use.
+  const options = useQuery({ queryKey: qk.expenseOptions(key), queryFn: () => endpoints.expenseOptions(p), staleTime: 0 });
+  const offline = useOfflineOptions(options, (today) => {
+    const general = client.getQueryData<ExpenseOptions>(qk.expenseOptions(GENERAL));
+    return general ? expenseFromGeneral(general, p, today) : null;
+  });
   return (
     <View style={s.screen}>
       <Stack.Screen options={{ title: t("Add a cost") }} />
-      {options.isPending ? (
+      <OfflineBar />
+      {offline.state === "ready" ? (
+        <Form key={key} o={offline.options} fromJob={!!p.workOrderId} outboxId={params.outboxId || undefined} />
+      ) : offline.state === "none" ? (
+        <Empty message={t("Open this once with the network first.")} />
+      ) : options.isPending ? (
         <Loading />
-      ) : options.isError ? (
-        <ErrorView error={options.error} onRetry={() => void options.refetch()} retryLabel={t("Try again")} />
       ) : (
-        <Form key={key} o={options.data} fromJob={!!p.workOrderId} />
+        <ErrorView error={options.error} onRetry={() => void options.refetch()} retryLabel={t("Try again")} />
       )}
     </View>
   );
@@ -40,14 +52,25 @@ export function AddCostScreen() {
 
 type Paid = { paidNow: boolean; paidMethod: PaymentMethod; paidReference: string; paidAccountId: string };
 
-function Form({ o, fromJob }: { o: ExpenseOptions; fromJob: boolean }) {
+function Form({ o, fromJob, outboxId }: { o: ExpenseOptions; fromJob: boolean; outboxId?: string }) {
   const t = useT();
   const router = useRouter();
-  const [d, setD] = useState<ExpenseDraft>(o.draft);
-  const [paid, setPaid] = useState<Paid>({ paidNow: false, paidMethod: "CASH", paidReference: "", paidAccountId: "" });
+  // Opened from Waiting to send: the saved form and its key.
+  const [saved] = useState(() => savedItem(outboxId, "expense"));
+  const savedBody = saved?.body as ExpenseInput | undefined;
+  const [d, setD] = useState<ExpenseDraft>(() => {
+    if (!savedBody) return o.draft;
+    const { paidNow: _n, paidMethod: _m, paidReference: _r, paidAccountId: _a, ...draft } = savedBody;
+    return draft;
+  });
+  const [paid, setPaid] = useState<Paid>(() =>
+    savedBody
+      ? { paidNow: savedBody.paidNow, paidMethod: savedBody.paidMethod, paidReference: savedBody.paidReference, paidAccountId: savedBody.paidAccountId }
+      : { paidNow: false, paidMethod: "CASH", paidReference: "", paidAccountId: "" },
+  );
   const [suppliers, setSuppliers] = useState(o.suppliers);
   // One key per open form: a repeat of the same Save (lost answer, double tap) is saved once.
-  const [requestKey] = useState(newRequestKey);
+  const [requestKey] = useState(() => saved?.requestKey ?? newRequestKey());
   const [picker, setPicker] = useState<"job" | "supplier" | "account" | null>(null);
   const set = (patch: Partial<ExpenseDraft>) => setD((x) => ({ ...x, ...patch }));
   const { allowLeave } = useDiscardGuard(isDirty(o.draft, d) || paid.paidNow);
@@ -75,27 +98,45 @@ function Form({ o, fromJob }: { o: ExpenseOptions; fromJob: boolean }) {
     [],
   );
 
+  const later = () =>
+    offerSaveLater({
+      t,
+      kind: "expense",
+      body: { ...d, ...paid },
+      requestKey,
+      label: [d.description || d.category, supplier?.label].filter(Boolean).join(" · ") || t("Cost"),
+      amount: parseAmount(d.amount || "0") || 0,
+      outboxId: saved?.id,
+      onSaved: () => {
+        allowLeave();
+        router.back();
+      },
+    });
+
   const save = useMutation({
     mutationFn: () => endpoints.saveExpense({ ...d, ...paid }, requestKey),
     onSuccess: async (res) => {
+      doneWithSaved(saved?.id);
       await refreshCosts();
       allowLeave();
       if (fromJob && res.workOrderId) router.back();
       else router.replace({ pathname: "/expenses/[id]", params: { id: res.id } });
       Alert.alert(t("Cost saved"));
     },
-    onError: (e) => Alert.alert(t("Not saved"), errorMessage(e)),
+    onError: (e) => (isOfflineError(e) ? later() : Alert.alert(t("Not saved"), errorMessage(e))),
   });
 
   const onSave = () => {
     const problem = costProblem(d);
     if (problem) return Alert.alert(t("Check the form"), t(problem));
+    if (knownOffline()) return later();
     save.mutate();
   };
 
   return (
     <>
       <ScrollView contentContainerStyle={s.body} keyboardShouldPersistTaps="handled">
+        {saved?.error ? <Text style={[text.sub, { color: colors.danger }]}>{t("Couldn't send: {msg}", { msg: saved.error })}</Text> : null}
         <PickerField label={t("For which job?")} value={job?.label ?? t("Not for a job (overhead: rent, salary, office…)")} onPress={() => setPicker("job")} />
         <PickerField label={t("Supplier")} value={supplier?.label ?? t("No supplier (paid on the spot)")} onPress={() => setPicker("supplier")} />
         <View style={{ alignItems: "flex-start", marginTop: -4 }}>

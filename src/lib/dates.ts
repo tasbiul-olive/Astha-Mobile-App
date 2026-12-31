@@ -13,3 +13,11 @@ export function timeAgo(iso: string, now = new Date()): string {
   if (mins < 24 * 60) return `${Math.floor(mins / 60)} h`;
   return `${d.getDate()} ${MONTHS[d.getMonth()]} ${d.getFullYear()}`;
 }
+
+/** "2:05 PM" today, "Wed 16 Dec, 2:05 PM" on another day. */
+export function shortTime(ms: number, now = new Date()): string {
+  const d = new Date(ms);
+  const h = d.getHours();
+  const clock = `${h % 12 || 12}:${String(d.getMinutes()).padStart(2, "0")} ${h < 12 ? "AM" : "PM"}`;
+  return d.toDateString() === now.toDateString() ? clock : `${shortDay(d)}, ${clock}`;
+}

@@ -1,4 +1,4 @@
-import { useMutation, useQuery } from "@tanstack/react-query";
+import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { Stack, useLocalSearchParams, useRouter } from "expo-router";
 import { useMemo, useState } from "react";
 import { Alert, ScrollView, StyleSheet, Text, View } from "react-native";
@@ -9,7 +9,10 @@ import type { PaymentDraft, PaymentMethod, PaymentOptions, PaymentType } from "@
 import { useT } from "@/i18n";
 import { formatBdt } from "@/lib/money";
 import { colors, radius, space, text } from "@/theme";
-import { Button, ErrorView, Loading } from "@/ui";
+import { useOfflineOptions } from "@/offline/offline-form";
+import { GENERAL, paymentFromGeneral } from "@/offline/offline-options";
+import { doneWithSaved, isOfflineError, knownOffline, offerSaveLater, savedItem } from "@/offline/save-later";
+import { Button, Empty, ErrorView, Loading, OfflineBar } from "@/ui";
 import { BottomBar, Chip, ChipRow, Field, FieldRow, PickerField, TotalLine } from "@/ui/forms";
 import { PAYMENT_METHOD_LABEL, PAYMENT_TYPE_LABEL, netPreview, newRequestKey, parseAmount, paymentProblem, percentOf } from "./money-logic";
 import { PickSheet } from "./PickSheet";
@@ -20,30 +23,41 @@ const METHODS: PaymentMethod[] = ["BANK_TRANSFER", "CHEQUE", "CASH", "MOBILE_BAN
 /** "Got paid": record money that came in, filled from a job, a bill or a cheque when opened from one. */
 export function RecordPaymentScreen() {
   const t = useT();
-  const params = useLocalSearchParams<{ workOrderId?: string; invoiceId?: string; type?: string; chequeId?: string }>();
+  const client = useQueryClient();
+  const params = useLocalSearchParams<{ workOrderId?: string; invoiceId?: string; type?: string; chequeId?: string; outboxId?: string }>();
   const p = { workOrderId: params.workOrderId || undefined, invoiceId: params.invoiceId || undefined, type: params.type || undefined, chequeId: params.chequeId || undefined };
   const key = JSON.stringify(p);
-  const options = useQuery({ queryKey: qk.paymentOptions(key), queryFn: () => endpoints.paymentOptions(p), staleTime: 0, gcTime: 0 });
+  // Always reloaded online; the last copy stays on the phone for offline use.
+  const options = useQuery({ queryKey: qk.paymentOptions(key), queryFn: () => endpoints.paymentOptions(p), staleTime: 0 });
+  const offline = useOfflineOptions(options, (today) => {
+    const general = client.getQueryData<PaymentOptions>(qk.paymentOptions(GENERAL));
+    return general ? paymentFromGeneral(general, p, today) : null;
+  });
   return (
     <View style={s.screen}>
       <Stack.Screen options={{ title: t("Record payment") }} />
-      {options.isPending ? (
+      <OfflineBar />
+      {offline.state === "ready" ? (
+        <Form key={key} o={offline.options} outboxId={params.outboxId || undefined} />
+      ) : offline.state === "none" ? (
+        <Empty message={t("Open this once with the network first.")} />
+      ) : options.isPending ? (
         <Loading />
-      ) : options.isError ? (
-        <ErrorView error={options.error} onRetry={() => void options.refetch()} retryLabel={t("Try again")} />
       ) : (
-        <Form key={key} o={options.data} />
+        <ErrorView error={options.error} onRetry={() => void options.refetch()} retryLabel={t("Try again")} />
       )}
     </View>
   );
 }
 
-function Form({ o }: { o: PaymentOptions }) {
+function Form({ o, outboxId }: { o: PaymentOptions; outboxId?: string }) {
   const t = useT();
   const router = useRouter();
-  const [d, setD] = useState<PaymentDraft>(o.draft);
+  // Opened from Waiting to send: the saved form and its key.
+  const [saved] = useState(() => savedItem(outboxId, "payment"));
+  const [d, setD] = useState<PaymentDraft>((saved?.body as PaymentDraft | undefined) ?? o.draft);
   // One key per open form: a repeat of the same Save (lost answer, double tap) is saved once.
-  const [requestKey] = useState(newRequestKey);
+  const [requestKey] = useState(() => saved?.requestKey ?? newRequestKey());
   const [picker, setPicker] = useState<"job" | "bill" | "account" | null>(null);
   const set = (patch: Partial<PaymentDraft>) => setD((x) => ({ ...x, ...patch }));
 
@@ -63,19 +77,33 @@ function Form({ o }: { o: PaymentOptions }) {
     set({ invoiceId: id, grossAmount: b ? String(b.balance) : d.grossAmount });
   };
 
+  const later = () =>
+    offerSaveLater({
+      t,
+      kind: "payment",
+      body: d,
+      requestKey,
+      label: job?.label ?? t("Payment"),
+      amount: parseAmount(d.grossAmount || "0") || 0,
+      outboxId: saved?.id,
+      onSaved: () => router.back(),
+    });
+
   const save = useMutation({
     mutationFn: () => endpoints.savePayment(d, requestKey),
     onSuccess: async () => {
+      doneWithSaved(saved?.id);
       await refreshMoney();
       const vds = d.method === "CHEQUE" || (parseAmount(d.vatDeducted || "0") || 0) > 0;
       Alert.alert(t("Payment saved"), vds ? t("Keep the VDS certificate for this payment.") : undefined, [{ text: t("Done"), onPress: () => router.back() }]);
     },
-    onError: (e) => Alert.alert(t("Not saved"), errorMessage(e)),
+    onError: (e) => (isOfflineError(e) ? later() : Alert.alert(t("Not saved"), errorMessage(e))),
   });
 
   const onSave = () => {
     const problem = paymentProblem(d);
     if (problem) return Alert.alert(t("Check the form"), t(problem));
+    if (knownOffline()) return later();
     save.mutate();
   };
 
@@ -90,6 +118,7 @@ function Form({ o }: { o: PaymentOptions }) {
   return (
     <>
       <ScrollView contentContainerStyle={s.body} keyboardShouldPersistTaps="handled">
+        {saved?.error ? <Text style={[text.sub, { color: colors.danger }]}>{t("Couldn't send: {msg}", { msg: saved.error })}</Text> : null}
         {d.chequeId ? <Text style={text.sub}>{t("Filled from the cheque. Saving links the cheque to this payment.")}</Text> : null}
         <PickerField label={t("Work order")} value={job?.label} sub={job ? t("{v} still to collect", { v: formatBdt(job.due) }) : undefined} placeholder={t("Choose a work order")} onPress={() => setPicker("job")} />
         <View style={{ gap: 4 }}>

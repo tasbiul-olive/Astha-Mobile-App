@@ -8,7 +8,8 @@ import { shortDay } from "@/lib/dates";
 import { formatBdt, formatBdtShort } from "@/lib/money";
 import { openHref } from "@/lib/open-href";
 import { colors, space, text } from "@/theme";
-import { Button, Card, ErrorView, IconButton, Loading, Row, StatTile } from "@/ui";
+import { OutboxLine } from "@/features/outbox/OutboxLine";
+import { Button, Card, ErrorView, IconButton, Loading, OfflineBar, Row, StatTile } from "@/ui";
 import { useToday, useUnreadCount } from "./use-today";
 
 const TITLE_COLORS: Partial<Record<TodaySectionKey, string>> = { approvals: colors.amber, overdueBills: colors.danger };
@@ -24,6 +25,7 @@ export function TodayScreen() {
 
   return (
     <SafeAreaView style={s.screen} edges={["top"]}>
+      <OfflineBar />
       <ScrollView
         contentContainerStyle={s.content}
         refreshControl={
@@ -45,12 +47,14 @@ export function TodayScreen() {
           <IconButton icon="search" label={t("Search")} onPress={() => router.push("/search")} />
           <IconButton icon="notifications-outline" label={t("Notifications")} badge={unread.data} onPress={() => router.push("/notifications")} />
         </View>
-        {today.isPending ? (
-          <Loading />
-        ) : today.isError ? (
-          <ErrorView error={today.error} onRetry={() => today.refetch()} retryLabel={t("Try again")} />
-        ) : (
+        <OutboxLine />
+        {/* Data first: the copy saved on the phone stays on screen when a refresh fails. */}
+        {today.data ? (
           <TodayBody data={today.data} />
+        ) : today.isPending ? (
+          <Loading />
+        ) : (
+          <ErrorView error={today.error} onRetry={() => today.refetch()} retryLabel={t("Try again")} />
         )}
       </ScrollView>
     </SafeAreaView>

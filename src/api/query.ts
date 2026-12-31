@@ -1,12 +1,21 @@
 import { QueryClient } from "@tanstack/react-query";
 import { ApiError } from "./client";
 
+/** Loaded data is kept 7 days, so the saved copy on the phone (src/offline/persist.ts) can show it offline. */
+const KEEP_MS = 7 * 86_400_000;
+
 export const queryClient = new QueryClient({
   defaultOptions: {
     queries: {
       staleTime: 30_000,
+      gcTime: KEEP_MS,
       // Don't retry what retrying can't fix (signed out, admin only, bad request).
       retry: (count, error) => count < 2 && (!(error instanceof ApiError) || error.code === "offline" || error.code === "server_error"),
+    },
+    mutations: {
+      // Saves never wait silently for the network: offline they fail at once, and the four forms
+      // that can save offline offer the outbox (src/offline/save-later.ts).
+      networkMode: "always",
     },
   },
 });

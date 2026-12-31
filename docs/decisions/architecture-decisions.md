@@ -19,6 +19,21 @@ Decisions shared with the website (roles, mobile API, AIDLC) are recorded in the
 - **Decision:** `bn.ts` and `costing.ts` copied by `npm run sync:bn`; API types copied by hand.
 - **Consequences:** simple builds; drift risk (known issue M1).
 
+## M-ADR-006 Offline: saved data and an outbox (2026-12-31, accepted with the phase 5 spec)
+- **Decision:** TanStack Query's cache is saved on the phone (AsyncStorage, 7 days) and reads pause
+  offline; four forms (payment, cheque, cost, supplier payment) save offline into an outbox, a third
+  piece of app state in zustand beside sign-in and language, sent one at a time with the form's
+  Idempotency-Key. Saves never wait silently (`mutations.networkMode: "always"`).
+- **Consequences:** data stays on the phone until logout (admins' figures too); every create that
+  joins the outbox must take an Idempotency-Key on the server; the server still decides when the
+  item is sent.
+
+## M-ADR-007 Push through Expo's service (2026-12-31, accepted: phase 5 answer Q1)
+- **Decision:** Expo push tokens; the website sends through Expo's push API with plain `fetch`
+  (Firebase underneath on Android).
+- **Consequences:** no `firebase-admin` or Google secret on Vercel; the Firebase file and key live in
+  EAS; one token kind for Android and iPhone.
+
 ## M-ADR-005 Unbuilt screens open the website (2026-12-17, accepted)
 - **Decision:** `openHref` sends links the app cannot show yet to the web page in an in-app browser.
 - **Consequences:** every web feature is reachable from the phone while screens are added phase by phase.

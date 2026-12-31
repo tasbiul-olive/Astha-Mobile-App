@@ -1,4 +1,4 @@
-import { QueryClientProvider } from "@tanstack/react-query";
+import { PersistQueryClientProvider } from "@tanstack/react-query-persist-client";
 import { Stack } from "expo-router";
 import { StatusBar } from "expo-status-bar";
 import { useEffect } from "react";
@@ -6,8 +6,16 @@ import { SafeAreaProvider } from "react-native-safe-area-context";
 import { queryClient } from "@/api/query";
 import { useAuth } from "@/auth/store";
 import { useT } from "@/i18n";
+import { watchNetwork } from "@/offline/online";
+import { CACHE_VERSION, KEEP_MS, keepQuery, persister } from "@/offline/persist";
+import { startOutbox } from "@/offline/sender";
+import { PushListener } from "@/push/PushListener";
 import { colors } from "@/theme";
 import { Loading } from "@/ui";
+
+// The network state feeds TanStack Query and the offline bar; saved-offline items send by themselves.
+watchNetwork();
+startOutbox();
 
 /**
  * Providers, and the login gate: signed out → login screen only; signed in → the app.
@@ -24,7 +32,11 @@ export default function RootLayout() {
 
   return (
     <SafeAreaProvider>
-      <QueryClientProvider client={queryClient}>
+      {/* The last data loaded is kept on the phone for 7 days (src/offline/persist.ts). */}
+      <PersistQueryClientProvider
+        client={queryClient}
+        persistOptions={{ persister, maxAge: KEEP_MS, buster: CACHE_VERSION, dehydrateOptions: { shouldDehydrateQuery: keepQuery } }}
+      >
         <StatusBar style="dark" />
         {status === "checking" ? (
           <Loading />
@@ -59,13 +71,16 @@ export default function RootLayout() {
               <Stack.Screen name="suppliers/new" options={{ headerShown: true, title: t("New supplier") }} />
               <Stack.Screen name="suppliers/[id]" options={{ headerShown: true, title: t("Supplier") }} />
               <Stack.Screen name="reports" options={{ headerShown: true, title: t("Reports") }} />
+              <Stack.Screen name="outbox" options={{ headerShown: true, title: t("Waiting to send") }} />
+              <Stack.Screen name="alerts-intro" options={{ headerShown: false, presentation: "modal" }} />
             </Stack.Protected>
             <Stack.Protected guard={status === "signedOut"}>
               <Stack.Screen name="(auth)/login" />
             </Stack.Protected>
           </Stack>
         )}
-      </QueryClientProvider>
+        {status === "signedIn" ? <PushListener /> : null}
+      </PersistQueryClientProvider>
     </SafeAreaProvider>
   );
 }

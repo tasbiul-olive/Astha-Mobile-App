@@ -21,7 +21,7 @@ the app calls it. When the two disagree, the contract and the web code win, and 
 | `today` | `GET today` | Today |
 | `notifications`, `markRead` | `GET notifications`, `POST notifications/read` | Bell |
 | `search` | `GET search?q=` | Search |
-| `setPushToken` | `PATCH devices/current` | not used yet (push is planned) |
+| `setDevice` | `PATCH devices/current` `{ pushToken, language }` | the alerts switch and `src/push/register.ts` |
 | `quotesByClient`, `quotes`, `quote` | `GET quotations/by-client`, `GET quotations`, `GET quotations/:id` | Quotes |
 | `quoteOptions`, `createQuote`, `updateQuote` | `GET quotations/options`, `POST quotations`, `PUT quotations/:id` | Quote editor |
 | `setQuoteStatus`, `decideApproval`, `copyQuote` | `POST quotations/:id/status`, `…/approval` (admin), `…/copy` | Quote detail |
